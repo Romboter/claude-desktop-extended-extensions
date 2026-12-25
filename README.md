@@ -57,7 +57,7 @@ Open a pull request that adds an entry to `index.json`:
 {
   "name": "github-alerts",
   "version": "1.0.0",
-  "description": "One line on what you get.",
+  "description": "What you get, in 90 characters or fewer.",
   "author": "your-name",
   "tags": ["Appearance"],
   "url": "https://github.com/you/repo/releases/download/v1.0.0/github-alerts.zip",
@@ -68,6 +68,7 @@ Open a pull request that adds an entry to `index.json`:
 | Field | Rule |
 |---|---|
 | `name` | Letters, digits, `-` and `_`. Must not clash with a bundled extension. |
+| `description` | 90 characters or fewer: the app cuts it to one line. Put platform limits first. |
 | `url` | https, pointing at a zip with `manifest.json` at its top (or inside one top folder). |
 | `sha256` | The app refuses a zip that does not match, so each release needs a new hash. |
 | `tags` | Optional, up to 6 short words for the app's tag filter. Taken from the manifest. |

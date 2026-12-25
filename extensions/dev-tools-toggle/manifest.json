@@ -3,7 +3,7 @@
   "title": "Developer Tools",
   "version": "0.3.0",
   "author": "Romboter",
-  "description": "Open Claude Desktop's Developer Tools with Ctrl+Alt+I or the Developer menu. Not for workspaces that disable developer mode.",
+  "description": "Turn on Claude Desktop's Developer Tools (Ctrl+Alt+I).",
   "tags": [
     "Developer"
   ],

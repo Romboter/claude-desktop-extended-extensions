@@ -3,7 +3,7 @@
   "title": "Quick open",
   "version": "0.1.3",
   "author": "Romboter",
-  "description": "Press Ctrl+P in the Code tab to open any file, as in VS Code. File search also matches separate words: \"user service\" finds user-service.spec.ts.",
+  "description": "Press Ctrl+P to open any file, as in VS Code.",
   "tags": [
     "Code",
     "Files"

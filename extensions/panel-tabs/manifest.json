@@ -2,7 +2,7 @@
   "name": "panel-tabs",
   "title": "Side panel tabs",
   "version": "0.1.0",
-  "description": "Turn the Code tab's side panel into tabs, using the app's built-in tabbed mode.",
+  "description": "Turn the Code tab's side panel into tabs.",
   "author": "Romboter",
   "page": "page.js",
   "live": true,

@@ -6,7 +6,7 @@
   "page": "page.js",
   "probe": "typeof window.__cdxCustomShortcuts + \" \" + JSON.stringify(window.__cdxCustomShortcuts && window.__cdxCustomShortcuts.state())",
   "author": "Romboter",
-  "description": "Set keyboard shortcuts for Voice mode, New voice chat, Read aloud and Send now on a queued message.",
+  "description": "Keyboard shortcuts for Voice mode, Read aloud and sending a queued message.",
   "settings": [
     {
       "key": "voiceMode",

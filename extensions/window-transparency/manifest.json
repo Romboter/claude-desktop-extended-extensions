@@ -3,7 +3,7 @@
   "title": "Window transparency",
   "version": "0.1.1",
   "author": "Romboter",
-  "description": "See your desktop through Claude's main window, as much or as little as you like.",
+  "description": "See your desktop through Claude's main window.",
   "tags": ["Appearance", "Window"],
   "main": "main.js",
   "options": {

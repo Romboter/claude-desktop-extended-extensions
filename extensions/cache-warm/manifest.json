@@ -3,7 +3,7 @@
   "title": "Cache warm",
   "version": "0.2.1",
   "author": "Romboter",
-  "description": "Keep a Code session's prompt cache warm while you're away. Sends a tiny turn just before the cache expires, within your hours and cost limits.",
+  "description": "Keep the prompt cache warm while you're away. Uses some of your plan, within limits.",
   "tags": [
     "Code",
     "Cost"

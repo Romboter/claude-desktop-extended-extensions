@@ -2,7 +2,7 @@
   "name": "files-activity",
   "title": "Files activity",
   "version": "0.1.2",
-  "description": "Watch what Claude is doing in the Files tab: it follows each file and highlights reads in purple and edits in orange. On Windows, adds git marks to nested repos.",
+  "description": "See in the Files tab which files Claude is reading and editing.",
   "author": "Romboter",
   "tags": ["Files", "Code"],
   "page": "page.js",
