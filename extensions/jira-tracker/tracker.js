@@ -128,7 +128,8 @@
       b.setAttribute("role", itemRole);
       if (e.selected !== undefined) b.setAttribute("aria-selected", String(!!e.selected));
       if (e.disabled) { b.disabled = true; if (e.title) b.title = e.title; }
-      if (e.hint) b.appendChild(el("div", "note", e.hint));
+      var hint = e.hint || (e.disabled && e.title); // a tooltip alone hides why it is off
+      if (hint) b.appendChild(el("div", "note", hint));
       m.appendChild(b);
     });
     var sel = m.querySelector('button[aria-selected="true"]:not([disabled])') || menuButtons()[0];
@@ -160,7 +161,7 @@
     if (box === $("results")) box = box.appendChild(el("div", "col"));
     var wrap = el("div", res && res.kind === "config" ? "empty" : "error", (res && (res.message || res.error)) || "Something went wrong.");
     var actions = el("div");
-    if (res && (res.kind === "config" || res.kind === "auth" || res.kind === "forbidden")) actions.appendChild(button("Set up Jira", function () { showSetup(); }));
+    if (res && (res.kind === "config" || res.kind === "auth" || res.kind === "forbidden")) actions.appendChild(button("Set up Jira", function () { showSetup(); }, res.kind === "config" ? "primary" : ""));
     if (res && res.retry && retry) actions.appendChild(button("Retry", retry));
     wrap.appendChild(actions);
     box.appendChild(wrap);

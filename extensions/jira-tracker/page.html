@@ -30,8 +30,8 @@
   --r-lg: var(--cds-radius--lg, 8px);
   font: 14px/20px var(--jira-host-font, system-ui, sans-serif);
 }
-@media (prefers-color-scheme: dark) { :root { --sunk: color-mix(in srgb, var(--bg) 80%, #000); --ink: #fff; --fg-strong: var(--fg); --muted: var(--cds-text-secondary, var(--fb-muted)); --faint: var(--cds-text-muted, var(--cds-text-secondary, var(--fb-muted))); --st-progress: var(--accent); --st-done: color-mix(in srgb, var(--ok) 70%, var(--fg)); --st-progress-tint: 24%; --prio-mid: #e5a00d; } }
-:root[data-scheme="dark"] { --sunk: color-mix(in srgb, var(--bg) 80%, #000); --ink: #fff; --fg-strong: var(--fg); --muted: var(--cds-text-secondary, var(--fb-muted)); --faint: var(--cds-text-muted, var(--cds-text-secondary, var(--fb-muted))); --st-progress: var(--accent); --st-done: color-mix(in srgb, var(--ok) 70%, var(--fg)); --st-progress-tint: 24%; --prio-mid: #e5a00d; }
+@media (prefers-color-scheme: dark) { :root { --sunk: color-mix(in srgb, var(--bg) 80%, #000); --ink: #fff; --fg-strong: var(--fg); --muted: var(--cds-text-secondary, var(--fb-muted)); --faint: var(--cds-text-muted, var(--cds-text-secondary, var(--fb-muted))); --st-progress: color-mix(in srgb, var(--accent) 70%, var(--fg)); --st-done: color-mix(in srgb, var(--ok) 70%, var(--fg)); --st-progress-tint: 24%; --prio-mid: #e5a00d; } }
+:root[data-scheme="dark"] { --sunk: color-mix(in srgb, var(--bg) 80%, #000); --ink: #fff; --fg-strong: var(--fg); --muted: var(--cds-text-secondary, var(--fb-muted)); --faint: var(--cds-text-muted, var(--cds-text-secondary, var(--fb-muted))); --st-progress: color-mix(in srgb, var(--accent) 70%, var(--fg)); --st-done: color-mix(in srgb, var(--ok) 70%, var(--fg)); --st-progress-tint: 24%; --prio-mid: #e5a00d; }
 :root[data-scheme="light"] { --sunk: color-mix(in srgb, var(--bg) 97%, #000); --ink: #000; --fg-strong: oklch(from var(--fg) min(l, 0.45) c h); --muted: oklch(from var(--cds-text-secondary, var(--fb-muted)) min(l, 0.5) c h / max(alpha, 0.66)); --faint: oklch(from var(--cds-text-muted, var(--cds-text-secondary, var(--fb-muted))) min(l, 0.48) c h / max(alpha, 0.62)); --st-progress: color-mix(in srgb, var(--accent) 50%, var(--ink)); --st-done: color-mix(in srgb, var(--ok) 55%, var(--ink)); --prio-mid: color-mix(in srgb, #e5a00d 55%, var(--ink)); --st-progress-tint: 16%; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
@@ -93,7 +93,7 @@ main.split #results .col { max-width: none; }
 .line1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .sum { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 435; }
 .line2 { margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pill { flex-shrink: 0; height: 22px; padding: 0 8px; font-size: 12px; line-height: 20px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); background: transparent; }
+.pill { flex-shrink: 0; height: 24px; padding: 0 8px; font-size: 12px; line-height: 22px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); background: transparent; }
 .pill[data-cat="todo"] { border-color: transparent; color: var(--fg-strong); background: color-mix(in srgb, var(--fg) 9%, transparent); }
 .pill[data-cat="inprogress"] { border-color: transparent; color: var(--st-progress); background: color-mix(in srgb, var(--accent) var(--st-progress-tint), transparent); }
 .pill[data-cat]::before, .dstatus[data-cat]::before { content: ""; display: inline-block; flex-shrink: 0; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; background: currentColor; }
@@ -168,6 +168,7 @@ main.split #results .col { max-width: none; }
 .notice { margin: 0 0 16px; padding: 8px 12px; border-radius: 8px; background: var(--field); color: var(--muted); font-size: 13px; }
 .empty, .error { padding: 48px 24px; text-align: center; color: var(--muted); }
 .error { color: var(--bad); }
+.error button { color: var(--fg); }
 .empty div, .error div { margin-top: 12px; display: flex; gap: 8px; justify-content: center; }
 .more-results { margin: 12px 0; }
 .grow { flex: 1; }
@@ -242,7 +243,7 @@ main.split #results .col { max-width: none; }
 .adf th > p:last-child, .adf td > p:last-child { margin-bottom: 0; }
 .board-top { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
 .board-top .board-title { margin: 0; }
-.board-top .backlog-link { margin-left: auto; font-size: 13px; }
+.board-top .backlog-link { margin-left: auto; font-size: 13px; line-height: 24px; }
 .boardwrap { overflow-x: auto; padding-bottom: 8px; }
 .board { display: flex; gap: 12px; align-items: flex-start; }
 .column { flex: 0 0 260px; min-width: 260px; min-height: 120px; background: var(--field); border-radius: 12px; padding: 8px; }
@@ -274,7 +275,7 @@ main.split #results .col { max-width: none; }
 .setup a { color: var(--accent); }
 .setup label { display: flex; flex-direction: column; gap: 4px; font-weight: 435; }
 .setup input { height: 32px; font-weight: 400; }
-.setup summary { cursor: pointer; }
+.setup summary { cursor: pointer; line-height: 24px; }
 .setup details div { margin-top: 4px; }
 .setup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .setup-actions button { height: 32px; padding: 0 12px; border-radius: 8px; }

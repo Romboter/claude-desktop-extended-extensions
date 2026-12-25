@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.1.5
-A tidier setup form with a link to create the token; ticket titles stay readable in narrow windows and beside an open ticket; a clearer sidebar icon; the gear button uses a drawn icon.
+A tidier setup form with a link to create the token; ticket titles stay readable in narrow windows and beside an open ticket; a clearer sidebar icon; the gear button uses a drawn icon; greyed-out menu items say why; Set up Jira stands out; easier-to-hit status buttons and links, and a more readable In Progress status in dark mode.
 
 ## 0.1.4
 The Jira entry in "Edit sidebar" and More uses the same code as the other sidebar extensions, shows its own icon and follows the sidebar's order.
