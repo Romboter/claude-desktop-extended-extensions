@@ -1,0 +1,32 @@
+{
+  "name": "allow-non-anthropic-models",
+  "version": "0.2.0",
+  "author": "Romboter",
+  "description": "Lets a third-party gateway's non-Anthropic models (DeepSeek, Qwen, GLM, Kimi...) through the 3P model-name checks instead of dropping them. Only matters in third-party inference (3P) mode. The main-process checks and the Configure Third-Party Inference window's own copy (ion-dist, which only loads in 3P mode) are both relaxed. Restart after switching.",
+  "tags": [
+    "3P",
+    "Models"
+  ],
+  "patches": [
+    {
+      "target": "managedConfigSchemas.js",
+      "find": "(function [\\w$]+\\([\\w$]+\\)\\{return )([\\w$]+\\([\\w$]+\\))(\\?\\{ok:!0\\}:\\{ok:!1,reason:\"expected a gateway model route)",
+      "replace": "$1/*cdx-anam:validator*/!0||$2$3",
+      "count": 1
+    },
+    {
+      "target": "managedConfigSchemas.js",
+      "find": "(if\\(![\\w$]+\\([\\w$]+\\)\\)return )([\\w$]+\\([\\w$]+\\)&&![\\w$]+\\([\\w$]+\\)\\?\\{ok:!1,why:\"not_anthropic\"\\})",
+      "replace": "$1!/*cdx-anam:tier-pin*/!0&&$2",
+      "count": 1
+    }
+  ],
+  "assets": [
+    {
+      "match": "/assets/v1/[^/]+\\.js$",
+      "find": "(function [\\w$]+\\([\\w$]+\\)\\{return )([\\w$]+\\([\\w$]+\\)\\?\\{ok:!0\\}:\\{ok:!1,reason:[\"`]expected a gateway model route referencing an Anthropic model)",
+      "replace": "$1/*cdx-anam:ion-validator*/!0||$2",
+      "count": 1
+    }
+  ]
+}
