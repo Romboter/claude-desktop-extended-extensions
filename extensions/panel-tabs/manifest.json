@@ -1,0 +1,13 @@
+{
+  "name": "panel-tabs",
+  "version": "0.1.0",
+  "description": "Switches the Code tab's side panel to the Claude app's built-in tabbed mode: a tab row, a + menu and a launcher for an empty panel.",
+  "author": "Romboter",
+  "page": "page.js",
+  "live": true,
+  "probe": "typeof window.__cdbPanelTabs + \" v\" + (window.__cdbPanelTabs && window.__cdbPanelTabs.version)",
+  "tags": [
+    "Code",
+    "Layout"
+  ]
+}
