@@ -1,0 +1,67 @@
+{
+  "name": "transcript-limits",
+  "version": "0.1.0",
+  "description": "Loads large Code sessions in full: raises the transcript load limits behind \"This session is too large to load in full\". Needs a restart.",
+  "author": "Romboter",
+  "tags": [
+    "Code",
+    "Performance"
+  ],
+  "patches": [
+    {
+      "target": "index.chunk-*.js",
+      "find": "(new [\\w$.]+\\(\\{)((?:[\\w$]+:[^{}]*?,)?)onTranscriptTruncatedChanged:",
+      "replace": "$1loadLimits:globalThis.__cdxTranscriptLimits?.(),$2onTranscriptTruncatedChanged:",
+      "count": 2
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "new [\\w$.]+\\([\\w$]+\\.loadLimits\\)",
+      "replace": "$&",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "let [\\w$]+=this\\.config\\.loadLimits;",
+      "replace": "$&",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "[\\w$]+=5\\*\\(this\\.config\\.loadLimits\\?\\.mainBytes\\?\\?\\d+\\)",
+      "replace": "$&",
+      "count": 1
+    },
+    {
+      "target": "heavy-work-worker/heavyWorkWorker.js",
+      "find": "(\\{mainBytes:[\\w$]+,subagentBytes:[\\w$]+,cachedEntryBytes:[\\w$]+,cachedTotalBytes:[\\w$]+(?:,[\\w$]+:[\\w$]+)*\\})",
+      "replace": "((o)=>{try{var v=process.env.CDX_TRANSCRIPT_LIMITS;if(!v)return o;var p=String(v).split(\",\").map(Number);return p.length!==4||!p.every((n)=>isFinite(n)&&n>0)?o:Object.assign({},o,{mainBytes:p[0],subagentBytes:p[1],cachedEntryBytes:p[2],cachedTotalBytes:p[3]})}catch(e){return o}})($1)",
+      "count": 1
+    }
+  ],
+  "main": "main.js",
+  "options": {
+    "mainMiB": 256,
+    "subagentMiB": 192
+  },
+  "settings": [
+    {
+      "key": "mainMiB",
+      "type": "number",
+      "min": 8,
+      "max": 1024,
+      "label": "Main transcript (MiB)",
+      "help": "How much of a session's own transcript to load (app default: 50). Larger sessions need more memory; applies after a restart.",
+      "default": 256
+    },
+    {
+      "key": "subagentMiB",
+      "type": "number",
+      "min": 8,
+      "max": 1024,
+      "label": "Subagent transcripts (MiB)",
+      "help": "Shared budget for all of a session's subagent transcripts (app default: 32). Applies after a restart.",
+      "default": 192
+    }
+  ]
+}
