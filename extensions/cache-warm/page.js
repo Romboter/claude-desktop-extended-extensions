@@ -9,6 +9,9 @@
   if (window.__cdxCacheWarm && window.__cdxCacheWarm.stop) window.__cdxCacheWarm.stop();
   var ROW_ID = "cdx-cache-warm", POLL_MS = 5000, TICK_MS = 1000;
   var TTL_MS = { "5m": 300000, "1h": 3600000 };
+  // Why warming stopped, by the main half's reason code.
+  var WHY = { cold: "cache expired", late: "too close to expiry", "time-cap": "hours cap reached", "cost-cap": "cost cap reached",
+    "no-tier": "cache length unknown", busy: "session was busy" };
   var snap = null, snapAt = 0, row = null, parts = null, stopped = false, busy = false, warned = {};
 
   function warn(key, msg) { if (warned[key]) return; warned[key] = true; try { console.warn("[cache-warm] " + key + ": " + msg); } catch (e) {} }
@@ -33,6 +36,8 @@
     row.id = ROW_ID;
     var top = el("div", "cdx-cw-top");
     var sw = el("button", "cdx-cw-sw"); sw.type = "button"; sw.setAttribute("role", "switch");
+    sw.title = "Keep this session's cache warm";
+    sw.setAttribute("aria-label", sw.title);
     sw.appendChild(el("span", "cdx-cw-knob"));
     var label = el("span", "cdx-cw-label", "Cache warm");
     var meta = el("span", "cdx-cw-meta");
@@ -82,14 +87,15 @@
     parts.sw.setAttribute("aria-checked", String(!isOff));
     row.classList.toggle("cdx-cw-off", isOff);
     var ttl = TTL_MS[s.ttl] || 0;
-    if (isOff) { parts.meta.textContent = "off"; parts.meta.title = ""; parts.fill.style.width = "0%"; parts.note.textContent = ""; return; }
+    if (isOff) { parts.meta.textContent = "off"; parts.meta.title = ""; parts.fill.style.width = "0%"; parts.note.textContent = parts.note.title = ""; return; }
     if (left <= 0) { parts.meta.textContent = "cold"; parts.fill.style.width = "0%"; }
     else { parts.meta.textContent = fmt(left); parts.fill.style.width = ttl ? Math.min(100, (left / ttl) * 100) + "%" : "0%"; }
     var bits = [];
     if (s.pokes) bits.push(s.pokes + (s.pokes === 1 ? " poke" : " pokes"));
-    if (s.note) bits.push("stopped: " + s.note);
-    parts.meta.title = s.armed && left > 0 ? "Next poke in " + fmt(Math.max(0, left - (s.ttl === "1h" ? 300000 : 60000))) : "";
-    parts.note.textContent = bits.join(" · ");
+    if (s.note) bits.push("stopped: " + (WHY[s.note] || "could not send"));
+    parts.meta.title = left <= 0 ? "The prompt cache has expired" : "Time left on the prompt cache" +
+      (s.armed ? ". Next poke in " + fmt(Math.max(0, left - (s.ttl === "1h" ? 300000 : 60000))) : "");
+    parts.note.textContent = parts.note.title = bits.join(" · ");
   }
 
   function poll() {

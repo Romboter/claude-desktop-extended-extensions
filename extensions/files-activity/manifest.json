@@ -1,6 +1,6 @@
 {
   "name": "files-activity",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "The Files tab follows what Claude reads and edits and shimmers the file's name (purple for a read, orange for an edit). Also draws git marks for repos nested inside the session folder.",
   "author": "Romboter",
   "tags": ["Files", "Code"],

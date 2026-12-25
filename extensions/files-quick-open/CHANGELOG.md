@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Long result lists scroll, and the arrow keys keep the selection in view.
+- A failed search says so instead of "No matching files".
+- The box follows the app's popover look in both themes and fits narrow windows.
+
 ## 0.1.2
 
 - No longer locked to app 19.

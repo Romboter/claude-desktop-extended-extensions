@@ -97,10 +97,11 @@ import { fiberOf } from "../../shared/react-fiber.js";
   var STYLE_ID = "cdx-qopen-style";
   var MRU_PREFIX = "cdx-qopen-mru:";
   var HINT_NO_PANE = "Open the Files panel first (Session actions → Files)";
-  var HINT_NO_HANDLER = "Cannot open files: the Files panel changed (onPreview anchor missing)";
+  var HINT_NO_HANDLER = "Can't open files: this app version changed the Files panel";
   var HINT_OTHER_ROOT = "Results are for another session's folder - click into this session first";
   var HINT_EMPTY = "Type to search files in this session's folder";
   var HINT_NO_MATCH = "No matching files";
+  var HINT_SEARCH_FAILED = "File search failed. Type again to retry.";
   var HINT_MRU = "Recently opened";
   var HINT_SHOWING_TREE = "Showing the file tree…";
   var HINT_OPENING_PANE = "Opening the Files panel…";
@@ -470,16 +471,16 @@ import { fiberOf } from "../../shared/react-fiber.js";
     st.id = STYLE_ID;
     st.textContent =
       "#" + ROOT_ID + "{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-start;justify-content:center;padding-top:12vh;background:rgba(0,0,0,.25)}" +
-      "#" + ROOT_ID + " .cdx-qopen-box{width:min(62vw,600px);max-height:70vh;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;" +
-        "background:var(--cds-surface-2,var(--cds-page-bg,#232323));color:var(--cds-text-primary,#eee);box-shadow:0 12px 40px rgba(0,0,0,.45);border:1px solid var(--cds-border-tertiary,rgba(255,255,255,.12));font:13px/1.4 var(--font-sans,system-ui,sans-serif)}" +
-      "#" + ROOT_ID + " .cdx-qopen-input{all:unset;display:block;box-sizing:border-box;width:100%;padding:10px 12px;font:14px/1.4 inherit;color:inherit;border-bottom:1px solid var(--cds-border-tertiary,rgba(255,255,255,.12))}" +
-      "#" + ROOT_ID + " .cdx-qopen-list{list-style:none;margin:0;padding:4px 0;overflow:hidden}" +
-      "#" + ROOT_ID + " .cdx-qopen-row{display:flex;gap:8px;align-items:baseline;padding:5px 12px;cursor:pointer;white-space:nowrap;overflow:hidden}" +
-      "#" + ROOT_ID + " .cdx-qopen-row[aria-selected=true]{background:var(--cds-fill-accent,#3b82f6);color:#fff}" +
-      "#" + ROOT_ID + " .cdx-qopen-name{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}" +
-      "#" + ROOT_ID + " .cdx-qopen-dir{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;opacity:.6;font-size:12px}" +
-      "#" + ROOT_ID + " mark{background:transparent;color:inherit;font-weight:700;text-decoration:underline}" +
-      "#" + ROOT_ID + " .cdx-qopen-hint{padding:6px 12px 8px;font-size:12px;opacity:.7;min-height:1em}";
+      "#" + ROOT_ID + " .cdx-qopen-box{width:min(600px,calc(100vw - 32px));max-height:70vh;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;font-size:13px;line-height:1.4;background:var(--cds-surface-popover,var(--cds-surface-2,light-dark(#fff,#2b2b2b)));color:var(--cds-text-primary,light-dark(#141413,#eee));box-shadow:var(--cds-shadow-popover,0 12px 40px rgba(0,0,0,.35));border:1px solid var(--cds-border-tertiary,light-dark(rgba(0,0,0,.12),rgba(255,255,255,.12)))}" +
+      "#" + ROOT_ID + " .cdx-qopen-input{all:unset;display:block;box-sizing:border-box;width:100%;padding:10px 12px;font-size:14px;border-bottom:1px solid var(--cds-border-tertiary,light-dark(rgba(0,0,0,.12),rgba(255,255,255,.12)))}" +
+      "#" + ROOT_ID + " .cdx-qopen-list{list-style:none;margin:0;padding:4px;min-height:0;overflow-y:auto}" +
+      "#" + ROOT_ID + " .cdx-qopen-list:empty{display:none}" +
+      "#" + ROOT_ID + " .cdx-qopen-row{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:6px;cursor:pointer;white-space:nowrap}" +
+      "#" + ROOT_ID + " .cdx-qopen-row[aria-selected=true]{background:var(--cds-fill-ghost-selected,light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1)))}" +
+      "#" + ROOT_ID + " .cdx-qopen-name{flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis}" +
+      "#" + ROOT_ID + " .cdx-qopen-dir{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--cds-text-muted,light-dark(#666,#aaa))}" +
+      "#" + ROOT_ID + " mark{background:transparent;color:var(--cds-text-accent,light-dark(#1d5fbf,#7ab4ff));font-weight:600}" +
+      "#" + ROOT_ID + " .cdx-qopen-hint{flex:none;padding:6px 12px 8px;font-size:12px;min-height:1em;color:var(--cds-text-muted,light-dark(#666,#aaa))}";
     (document.head || document.documentElement).appendChild(st);
   }
   function el(tag, cls, text) {
@@ -518,7 +519,7 @@ import { fiberOf } from "../../shared/react-fiber.js";
     inputEl = el("input", "cdx-qopen-input");
     inputEl.type = "text";
     inputEl.setAttribute("aria-label", "Quick open file");
-    inputEl.placeholder = "Type a file name  (Ctrl+P again to close)";
+    inputEl.placeholder = "Search files (add :42 to jump to a line)";
     inputEl.autocomplete = "off"; inputEl.spellcheck = false;
     listEl = el("ul", "cdx-qopen-list");
     listEl.setAttribute("role", "listbox");
@@ -585,7 +586,7 @@ import { fiberOf } from "../../shared/react-fiber.js";
     if (!q.text) { render(mruItems()); return; }
     search(q.text, function (list, err) {
       if (my !== seq || !isOpen()) return;
-      if (err) { warnOnce("search-" + err, "fetchMentionOptions unavailable (" + err + ")"); hint("Search unavailable (" + err + ")"); render([]); return; }
+      if (err) { warnOnce("search-" + err, "fetchMentionOptions unavailable (" + err + ")"); render([]); hint(HINT_SEARCH_FAILED); return; }
       render(toItems(list));
     });
   }
@@ -655,8 +656,11 @@ import { fiberOf } from "../../shared/react-fiber.js";
     // close the box mid-word - the one path in this feature that produces a
     // WRONG ACTION rather than a no-op, which its own contract forbids.
     if (ev.isComposing || ev.keyCode === 229) return;
-    if (ev.key === "ArrowDown") { ev.preventDefault(); select(sel + 1); }
-    else if (ev.key === "ArrowUp") { ev.preventDefault(); select(sel - 1); }
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      ev.preventDefault();
+      select(sel + (ev.key === "ArrowDown" ? 1 : -1));
+      if (listEl.children[sel]) listEl.children[sel].scrollIntoView({ block: "nearest" });
+    }
     else if (ev.key === "Enter") { ev.preventDefault(); pick(sel); }
     else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(); }
   }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Light theme: the shimmering file name stays readable. With reduced motion it is a solid colour.
+
 ## 0.1.1
 
 - No longer locked to app 19.

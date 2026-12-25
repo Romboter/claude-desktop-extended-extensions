@@ -682,20 +682,22 @@ var __dvBridge = (function () {
   // override so the jsdom smoke test needn't wait real 5s per poll.
   var STATE_POLL_MS = (typeof window.__cdbDvTestPollMs === "number") ? window.__cdbDvTestPollMs : 5000;
 
-  // Only the dropdown is styled now. Theme tokens hold bare HSL TRIPLETS in
-  // this app (see baseline/THEME_TOKEN_MAP.md), so every token use is wrapped
-  // in hsl() with the fallback expressed as a triplet INSIDE the var().
+  // Only the dropdown (and the expand toggle's armed state) is styled. It reads
+  // as one of the toolbar's own ghost buttons, on the app's --cds-* tokens.
   var CSS = [
-    ".cdb-dv-select{background:hsl(var(--bg-100,0 0% 16%));color:hsl(var(--text-100,0 0% 93%));",
-    "border:1px solid hsl(var(--border-300,0 0% 40%) / 0.35);border-radius:6px;",
-    "padding:2px 6px;font-size:12px}",
-    ".cdb-dv-select-inline{margin-left:8px;margin-right:8px;height:22px;line-height:20px;padding:1px 4px}",
+    ".cdb-dv-select{background:transparent;color:var(--cds-text-secondary,inherit);",
+    "border:1px solid var(--cds-border-tertiary,light-dark(rgba(0,0,0,.15),rgba(255,255,255,.15)));",
+    "border-radius:6px;font:inherit;font-size:12px;cursor:pointer}",
+    ".cdb-dv-select:hover{background:var(--cds-fill-ghost-hover,rgba(127,127,127,.12));color:var(--cds-text-primary,inherit)}",
+    ".cdb-dv-select:focus-visible{outline:2px solid var(--cds-fill-accent,#3b82f6);outline-offset:1px}",
+    ".cdb-dv-select option{background:var(--cds-surface-popover,Canvas);color:var(--cds-text-primary,CanvasText)}",
+    ".cdb-dv-select-inline{flex:none;margin:0 8px;height:24px;padding:0 4px}",
     // Transient cue while the main process applies the mode. Opacity only - no
     // layout surgery, nothing that could shift the stock chrome row.
     ".cdb-dv-select[data-cdb-dv-pending=\"1\"]{opacity:.6}",
     // Armed (sticky expand) look. Background only - never a metric, or we would
     // be re-styling the control we cloned precisely to inherit its metrics.
-    ".cdb-dv-toggle[data-cdb-dv-armed=\"1\"]{background:hsl(var(--bg-300,0 0% 25%) / 0.9)}"
+    ".cdb-dv-toggle[data-cdb-dv-armed=\"1\"]{background:var(--cds-fill-ghost-selected,rgba(127,127,127,.22))}"
   ].join("");
 
   function el(tag, cls, text) {
@@ -1077,6 +1079,8 @@ var __dvBridge = (function () {
     var opt = optionFor(select, MODES.TURN);
     if (!opt) return;
     opt.disabled = !has;
+    // An option's tooltip never shows in the native popup, so the reason is in the label.
+    opt.textContent = labelForMode(MODES.TURN) + (has ? "" : " (none yet)");
     if (has) opt.removeAttribute("title");
     else opt.title = TURN_UNAVAILABLE_TITLE;
   }
@@ -1206,6 +1210,7 @@ var __dvBridge = (function () {
       select.appendChild(opt);
     });
     select.title = "Diff scope: " + labelForMode(MODES.WORKING);
+    select.setAttribute("aria-label", "Diff scope");
 
     // The expand/collapse-all half is optional by construction: if the module
     // is missing or refuses to mount, the dropdown still works alone.
@@ -1266,6 +1271,12 @@ var __dvBridge = (function () {
         console.warn("[cdb-dv] refusing Latest turn: " + TURN_UNAVAILABLE_TITLE);
         return;
       }
+      var previous = lastKnownMode;
+      // A refused switch must not leave the dropdown claiming a scope the panel is not showing.
+      var revert = function () {
+        if (lastKnownMode === mode) { lastKnownMode = previous; applyMode(select, previous); }
+        setPending(false, " (could not switch, try again)");
+      };
       lastKnownMode = mode;
       setPending(true);
       var p;
@@ -1281,7 +1292,7 @@ var __dvBridge = (function () {
         // HONESTY: the refetch is not provable (see nudgeRevalidate), so the
         // settled tooltip tells the user what to do if nothing changed. Never
         // claim a refresh happened.
-        setPending(false, ok ? REFRESH_HINT : "");
+        if (ok) setPending(false, REFRESH_HINT); else revert();
         if (ok) {
           if (!noRefreshLogged) {
             noRefreshLogged = true;
@@ -1296,7 +1307,7 @@ var __dvBridge = (function () {
           console.warn("[cdb-dv] set-mode rejected: " + ((r && r.error) || "unknown"));
         }
       }, function (e) {
-        setPending(false, "");
+        revert();
         if (!setModeFailLogged) {
           setModeFailLogged = true;
           console.warn("[cdb-dv] set-mode failed: " + String(e));

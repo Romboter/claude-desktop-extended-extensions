@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.6
+
+- The scope dropdown follows the app's theme (it was dark in light mode).
+- A switch that fails puts the dropdown back on the scope still showing.
+- "Latest turn" says "(none yet)" while it is unavailable.
+
 ## 0.2.5
 
 - No longer locked to app 19.

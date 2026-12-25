@@ -1,6 +1,6 @@
 {
   "name": "files-quick-open",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": "Romboter",
   "description": "Ctrl+P on the Code tab opens a VS Code-style quick-open box for the Files panel, and the file search now treats spaces as separate words (\"user service\" finds user-service.spec.ts).",
   "tags": [

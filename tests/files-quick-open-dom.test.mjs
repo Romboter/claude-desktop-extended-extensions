@@ -51,7 +51,7 @@ function writeFixture(html) {
 
 const ROOT_DIR = "/home/u/proj/";
 // Mirrors HINT_NO_HANDLER in page.js.
-const HINT_NO_HANDLER = "Cannot open files: the Files panel changed (onPreview anchor missing)";
+const HINT_NO_HANDLER = "Can't open files: this app version changed the Files panel";
 const HINT_NO_PANE = "Open the Files panel first (Session actions → Files)";
 const HINT_OPENING_PANE = "Opening the Files panel…";
 const FILES = [
@@ -676,6 +676,14 @@ const AFTER_PREF = (body) => `setTimeout(function () { ${body} }, 50);`;
   ok(r.open === true && r.hint === HINT_NO_HANDLER, "pane present but no onPreview fiber: the modal opens with the hint: " + r.hint);
   ok(r.rowsRendered > 0 && r.hintAfterSearch === HINT_NO_HANDLER, "the search still renders rows and the hint stays: " + r.rowsRendered + " / " + r.hintAfterSearch);
   ok(r.preview === 0, "and Enter opens nothing");
+}
+// --- a failed search ----------------------------------------------------------------
+{
+  const r = run(fixture({ body: AFTER_PREF(`
+    window["claude.web"].Resources.fetchMentionOptions = function () { return Promise.reject(new Error("x")); };
+    window.__ctrlP(); window.__type("readme");
+    setTimeout(function () { ${SINK}({ hint: window.__hint(), rows: window.__rows().length }); }, 400);`) }), "search-failed");
+  ok(r.rows === 0 && r.hint === "File search failed. Type again to retry.", "a failed search says so, not \"no match\": " + r.hint);
 }
 // --- hidden file tree ---------------------------------------------------------------
 {

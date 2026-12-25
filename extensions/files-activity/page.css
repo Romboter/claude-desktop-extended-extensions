@@ -2,12 +2,12 @@
  * files_activity.css - the shimmer for "Files tab activity" (Windows build).
  * Inserted by js/files_activity_main.js. The page script only sets data-fa-tone
  * (the touched file's row) and data-fa-dim (folders opened to reach it).
- * The name is the row's child <button>. Dark-theme palettes from the
- * filetree plugin; the band sweeps across the name's own text.
+ * The name is the row's child <button>. Dark palettes from the filetree
+ * plugin, deeper ones for the light theme; the band sweeps across the name's own text.
  */
-[data-fa-tone=orange] > button { --fa0: #f97316; --fa1: #fb923c; --fa2: #fdba74; --fa3: #ffedd5; }
-[data-fa-tone=purple] > button { --fa0: #a855f7; --fa1: #c084fc; --fa2: #d8b4fe; --fa3: #f3e8ff; }
-[data-fa-tone=green] > button { --fa0: #22c55e; --fa1: #4ade80; --fa2: #86efac; --fa3: #dcfce7; }
+[data-fa-tone=orange] > button { --fa0: light-dark(#c2410c, #f97316); --fa1: light-dark(#d9500b, #fb923c); --fa2: light-dark(#ea580c, #fdba74); --fa3: light-dark(#f97316, #ffedd5); }
+[data-fa-tone=purple] > button { --fa0: light-dark(#7e22ce, #a855f7); --fa1: light-dark(#8b2be0, #c084fc); --fa2: light-dark(#9333ea, #d8b4fe); --fa3: light-dark(#a855f7, #f3e8ff); }
+[data-fa-tone=green] > button { --fa0: light-dark(#166534, #22c55e); --fa1: light-dark(#15803d, #4ade80); --fa2: light-dark(#168a42, #86efac); --fa3: light-dark(#16a34a, #dcfce7); }
 [data-fa-dim=orange] > button { -webkit-text-fill-color: #a3562a; }
 [data-fa-dim=purple] > button { -webkit-text-fill-color: #7d3cb2; }
 [data-fa-dim=green] > button { -webkit-text-fill-color: #1b6838; }
@@ -29,7 +29,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-fa-tone] > button { animation: none; background-position: 50% 0; }
+  [data-fa-tone] > button { animation: none; background: none; -webkit-text-fill-color: var(--fa0); }
 }
 
 /*
