@@ -1,7 +1,9 @@
 {
   "name": "cu-escape-abort",
   "title": "Escape stops Computer Use",
-  "version": "0.1.1",
+  "version": "0.1.2",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/cu-escape-abort",
+  "platforms": ["linux"],
   "author": "Romboter",
   "description": "Linux: press Escape to stop Claude while it controls your desktop.",
   "details": "Press Escape to stop Claude while it controls your desktop. Linux only: X11, sway, Hyprland and KDE Wayland.",

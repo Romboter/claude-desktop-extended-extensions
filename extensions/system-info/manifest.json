@@ -2,6 +2,7 @@
   "name": "system-info",
   "title": "System info",
   "version": "0.1.2",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/system-info",
   "main": "main.js",
   "page": "page.js",
   "probe": "typeof window.__cdxSystemInfo",

@@ -2,6 +2,7 @@
   "name": "files-activity",
   "title": "Files activity",
   "version": "0.1.2",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/files-activity",
   "description": "See in the Files tab which files Claude is reading and editing.",
   "details": "Watch what Claude is doing in the Files tab: it follows each file and highlights reads in purple and edits in orange. On Windows, adds git marks to nested repos.",
   "author": "Romboter",

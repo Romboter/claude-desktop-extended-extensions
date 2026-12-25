@@ -2,6 +2,7 @@
   "name": "custom-shortcuts",
   "title": "Custom shortcuts",
   "version": "0.1.3",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/custom-shortcuts",
   "main": "main.js",
   "page": "page.js",
   "probe": "typeof window.__cdxCustomShortcuts + \" \" + JSON.stringify(window.__cdxCustomShortcuts && window.__cdxCustomShortcuts.state())",

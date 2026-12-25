@@ -2,6 +2,7 @@
   "name": "nested-repo-index",
   "title": "Nested repo search",
   "version": "0.1.1",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/nested-repo-index",
   "author": "Romboter",
   "description": "Search files in git clones kept inside ignored folders, such as repos/.",
   "details": "Find files from git clones kept in ignored folders, such as repos/, in the Files filter and the @ picker.",

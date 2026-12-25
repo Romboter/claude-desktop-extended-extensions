@@ -2,6 +2,7 @@
   "name": "session-start-always-allow",
   "title": "Always allow session starts",
   "version": "0.2.1",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/session-start-always-allow",
   "author": "Romboter",
   "description": "Choose Allow always when Claude asks to start another session.",
   "details": "Stop approving the same request twice: when Claude asks to start another Code session, you can choose Allow always for that project and destination.",

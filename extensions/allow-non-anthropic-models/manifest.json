@@ -2,6 +2,7 @@
   "name": "allow-non-anthropic-models",
   "title": "Non-Anthropic gateway models",
   "version": "0.2.0",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/allow-non-anthropic-models",
   "author": "Romboter",
   "description": "Third-party inference mode: use your gateway's DeepSeek, Qwen, GLM and other models.",
   "details": "Use non-Anthropic models (DeepSeek, Qwen, GLM, Kimi and others) from your own gateway without the app dropping them. Third-party inference mode only.",

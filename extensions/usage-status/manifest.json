@@ -2,6 +2,7 @@
   "name": "usage-status",
   "title": "Usage status",
   "version": "0.1.1",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/usage-status",
   "description": "Track plan usage and session status in the sidebar, and color-code sessions.",
   "details": "Track your plan usage and pace in the sidebar, see each session's state and the open one's context, and color-code sessions.",
   "author": "Romboter",

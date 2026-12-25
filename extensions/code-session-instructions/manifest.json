@@ -2,6 +2,7 @@
   "name": "code-session-instructions",
   "title": "Session instructions",
   "version": "0.1.0",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/code-session-instructions",
   "author": "Romboter",
   "description": "Add your own instructions to every new Code session.",
   "details": "Add your own instructions to every new Code session, like --append-system-prompt in the CLI.",

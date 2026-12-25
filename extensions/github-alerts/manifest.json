@@ -2,6 +2,7 @@
   "name": "github-alerts",
   "title": "GitHub alerts",
   "version": "0.0.2",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/github-alerts",
   "page": "page.js",
   "css": "page.css",
   "probe": "typeof window.__cdbGhAlerts + \" v\" + (window.__cdbGhAlerts && window.__cdbGhAlerts.version)",

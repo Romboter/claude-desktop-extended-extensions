@@ -1,9 +1,11 @@
 {
   "name": "custom-models",
   "title": "Custom models",
-  "version": "0.1.3",
+  "version": "0.1.4",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/custom-models",
+  "platforms": ["win32", "linux"],
   "author": "Romboter",
-  "description": "Windows/Linux: use DeepSeek and similar models in local Code sessions, with your key.",
+  "description": "Use DeepSeek and similar models in local Code sessions, with your key.",
   "details": "Pick DeepSeek and other Anthropic-compatible models in the Code tab, next to Claude, with your own API key. Local sessions only. Windows and Linux.",
   "tags": [
     "Code",

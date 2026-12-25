@@ -2,9 +2,10 @@
   "name": "cache-warm",
   "title": "Cache warm",
   "version": "0.2.1",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/cache-warm",
   "author": "Romboter",
   "description": "Keep the prompt cache warm while you're away. Uses some of your plan, within limits.",
-  "details": "Keep a Code session's prompt cache warm while you're away. Sends a tiny turn just before the cache expires, within your hours and cost limits.",
+  "details": "Keep a Code session's prompt cache warm while you're away. Sends a tiny turn just before the cache expires, within your hours and cost limits. Uses some of your plan.",
   "tags": [
     "Code",
     "Cost"

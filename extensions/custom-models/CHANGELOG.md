@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+Browse catalog now hides it on operating systems it does not run on.
+
 ## 0.1.3
 Remove sits apart from the other buttons, adding a provider has its own heading, a missing key is stated in the card, and red text is readable in dark mode. Provider editor: shows loading and a retry on failure, shows progress on each button, and asks twice before removing a provider. Fetch models no longer resets models you already added, and reports how many were really added. Adding a provider with a taken name is refused. Saving says when the key was removed because the address changed.
 

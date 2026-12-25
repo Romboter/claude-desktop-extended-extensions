@@ -2,6 +2,7 @@
   "name": "panel-tabs",
   "title": "Side panel tabs",
   "version": "0.1.0",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/panel-tabs",
   "description": "Turn the Code tab's side panel into tabs.",
   "details": "Turn the Code tab's side panel into tabs, using the app's built-in tabbed mode.",
   "author": "Romboter",

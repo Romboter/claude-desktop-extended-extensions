@@ -2,6 +2,7 @@
   "name": "window-controls",
   "title": "Window controls",
   "version": "0.1.1",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/window-controls",
   "author": "Romboter",
   "description": "Use your system's title bar, or hide the window buttons.",
   "details": "Use your system's title bar, or hide the window's minimize, maximize and close buttons.",

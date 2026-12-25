@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+Browse catalog now hides it on operating systems it does not run on.
+
 ## 0.1.1
 Works with Claude Desktop 19.56994.1 on Linux, which added its own Wayland check before registering Escape.
 
