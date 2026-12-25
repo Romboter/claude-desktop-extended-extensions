@@ -515,14 +515,19 @@ import { fiberOf } from "../../shared/react-fiber.js";
     rootEl = el("div"); rootEl.id = ROOT_ID; rootEl.className = "cdx-qopen-backdrop";
     var box = el("div", "cdx-qopen-box");
     box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
     box.setAttribute("aria-label", "Quick open");
     inputEl = el("input", "cdx-qopen-input");
     inputEl.type = "text";
     inputEl.setAttribute("aria-label", "Quick open file");
+    inputEl.setAttribute("role", "combobox");
+    inputEl.setAttribute("aria-expanded", "true");
+    inputEl.setAttribute("aria-controls", ROOT_ID + "-list");
     inputEl.placeholder = "Search files (add :42 to jump to a line)";
     inputEl.autocomplete = "off"; inputEl.spellcheck = false;
     listEl = el("ul", "cdx-qopen-list");
     listEl.setAttribute("role", "listbox");
+    listEl.id = ROOT_ID + "-list";
     hintEl = el("div", "cdx-qopen-hint", "");
     box.appendChild(inputEl); box.appendChild(listEl); box.appendChild(hintEl);
     rootEl.appendChild(box);
@@ -612,6 +617,8 @@ import { fiberOf } from "../../shared/react-fiber.js";
       var name = it.rel.slice(slash + 1), dir = slash >= 0 ? it.rel.slice(0, slash) : "";
       var li = el("li", "cdx-qopen-row");
       li.setAttribute("role", "option");
+      li.id = ROOT_ID + "-" + i;
+      li.title = it.rel;
       li.setAttribute("aria-selected", i === sel ? "true" : "false");
       li.setAttribute("data-index", String(i));
       var nameEl = el("span", "cdx-qopen-name"); nameEl.appendChild(highlighted(name, it.positions, slash + 1));
@@ -621,6 +628,7 @@ import { fiberOf } from "../../shared/react-fiber.js";
       li.addEventListener("mousemove", onRowHover);
       listEl.appendChild(li);
     }
+    announce();
     if (ctx && ctx.pane && ctx.onPreview) {
       var q = parseQuery(inputEl.value);
       if (!q.text) hint(items.length ? HINT_MRU : HINT_EMPTY);
@@ -629,11 +637,17 @@ import { fiberOf } from "../../shared/react-fiber.js";
       else hint(HINT_KEYS);
     }
   }
+  // Focus stays in the input, so this is how a screen reader hears the selection.
+  function announce() {
+    if (items.length) inputEl.setAttribute("aria-activedescendant", ROOT_ID + "-" + sel);
+    else inputEl.removeAttribute("aria-activedescendant");
+  }
   function select(i) {
     if (!items.length) return;
     sel = (i + items.length) % items.length;
     var rows = listEl.children;
     for (var k = 0; k < rows.length; k++) rows[k].setAttribute("aria-selected", k === sel ? "true" : "false");
+    announce();
   }
   function onRowHover(ev) { var i = parseInt(ev.currentTarget.getAttribute("data-index"), 10); if (i !== sel) select(i); }
   function onRowClick(ev) { ev.preventDefault(); pick(parseInt(ev.currentTarget.getAttribute("data-index"), 10)); }
@@ -656,6 +670,8 @@ import { fiberOf } from "../../shared/react-fiber.js";
     // close the box mid-word - the one path in this feature that produces a
     // WRONG ACTION rather than a no-op, which its own contract forbids.
     if (ev.isComposing || ev.keyCode === 229) return;
+    // The input is the only control in the box, so Tab would land behind it.
+    if (ev.key === "Tab") { ev.preventDefault(); return; }
     if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
       ev.preventDefault();
       select(sel + (ev.key === "ArrowDown" ? 1 : -1));

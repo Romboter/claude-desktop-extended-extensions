@@ -686,7 +686,7 @@ var __dvBridge = (function () {
   // as one of the toolbar's own ghost buttons, on the app's --cds-* tokens.
   var CSS = [
     ".cdb-dv-select{background:transparent;color:var(--cds-text-secondary,inherit);",
-    "border:1px solid var(--cds-border-tertiary,light-dark(rgba(0,0,0,.15),rgba(255,255,255,.15)));",
+    "border:0;",
     "border-radius:6px;font:inherit;font-size:12px;cursor:pointer}",
     ".cdb-dv-select:hover{background:var(--cds-fill-ghost-hover,rgba(127,127,127,.12));color:var(--cds-text-primary,inherit)}",
     ".cdb-dv-select:focus-visible{outline:2px solid var(--cds-fill-accent,#3b82f6);outline-offset:1px}",

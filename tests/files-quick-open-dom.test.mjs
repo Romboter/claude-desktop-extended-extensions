@@ -685,6 +685,18 @@ const AFTER_PREF = (body) => `setTimeout(function () { ${body} }, 50);`;
     setTimeout(function () { ${SINK}({ hint: window.__hint(), rows: window.__rows().length }); }, 400);`) }), "search-failed");
   ok(r.rows === 0 && r.hint === "File search failed. Type again to retry.", "a failed search says so, not \"no match\": " + r.hint);
 }
+// --- keyboard and screen reader ----------------------------------------------------
+{
+  const r = run(fixture({ body: AFTER_PREF(`
+    window.__ctrlP(); window.__type("readme");
+    setTimeout(function () {
+      var i = document.querySelector("#cdx-qopen input");
+      window.__key(i, "ArrowDown");
+      var row = document.querySelector("#cdx-qopen [aria-selected=true]");
+      ${SINK}({ row: row && row.id, active: i.getAttribute("aria-activedescendant"), tab: window.__key(i, "Tab") });
+    }, 400);`) }), "a11y");
+  ok(!!r.row && r.active === r.row && r.tab === true, "the input names the selected row and Tab stays put: " + r.row + " / " + r.active);
+}
 // --- hidden file tree ---------------------------------------------------------------
 {
   // The live defect (1.40609.0, 2026-08-29): the pane is open on a file with the

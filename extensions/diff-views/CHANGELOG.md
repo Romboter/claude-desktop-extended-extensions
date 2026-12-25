@@ -5,6 +5,7 @@
 - The scope dropdown follows the app's theme (it was dark in light mode).
 - A switch that fails puts the dropdown back on the scope still showing.
 - "Latest turn" says "(none yet)" while it is unavailable.
+- The scope dropdown is borderless, like a toolbar button.
 
 ## 0.2.5
 

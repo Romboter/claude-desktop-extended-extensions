@@ -5,6 +5,7 @@
 - Long result lists scroll, and the arrow keys keep the selection in view.
 - A failed search says so instead of "No matching files".
 - The box follows the app's popover look in both themes and fits narrow windows.
+- Screen readers hear the selected result, Tab stays in the box, and hovering a row shows its full path.
 
 ## 0.1.2
 

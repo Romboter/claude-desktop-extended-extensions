@@ -3,6 +3,7 @@
 ## 0.1.2
 
 - Light theme: the shimmering file name stays readable. With reduced motion it is a solid colour.
+- Dark theme: the dimmed folder names are easier to read.
 
 ## 0.1.1
 
