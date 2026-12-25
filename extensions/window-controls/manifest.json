@@ -1,0 +1,30 @@
+{
+  "name": "window-controls",
+  "version": "0.1.0",
+  "author": "Romboter",
+  "description": "Use the system titlebar, or hide the window controls entirely. Needs a restart.",
+  "tags": ["Appearance", "Window"],
+  "main": "main.js",
+  "page": "page.js",
+  "probe": "typeof window.__cdxWcoInset",
+  "options": {
+    "nativeTitlebar": false,
+    "noWindowControls": false
+  },
+  "settings": [
+    {
+      "key": "nativeTitlebar",
+      "type": "switch",
+      "label": "Native titlebar",
+      "help": "Use the system window frame instead of Claude's integrated titlebar. Restart to apply.",
+      "default": false
+    },
+    {
+      "key": "noWindowControls",
+      "type": "switch",
+      "label": "Hide window controls",
+      "help": "Frameless window with no minimize, maximize or close buttons. Native titlebar wins if both are on. Restart to apply.",
+      "default": false
+    }
+  ]
+}
