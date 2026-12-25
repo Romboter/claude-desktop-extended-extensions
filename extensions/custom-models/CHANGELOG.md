@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3
+Provider editor: shows loading and a retry on failure, shows progress on each button, and asks twice before removing a provider. Fetch models no longer resets models you already added, and reports how many were really added. Adding a provider with a taken name is refused. Saving says when the key was removed because the address changed.
+
 ## 0.1.2
 
 - Fits app 20.3155.1.

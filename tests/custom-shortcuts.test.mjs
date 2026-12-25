@@ -21,7 +21,7 @@ assert(!man.live && !man.patches, "main-process extension: not live, no patches"
 assert(/^## 0\.1\.0/m.test(readFileSync(join(EXT, "CHANGELOG.md"), "utf8")));
 for (const id of ["voiceMode", "newVoiceChat", "readAloud", "sendNow"]) {
   assert(man.settings.some((s) => s.key === id), id);
-  assert(man.settings.some((s) => s.key === id + "Scope" && s.choices.includes("global")), id + "Scope");
+  assert(man.settings.some((s) => s.key === id + "Scope" && s.choices.some((c) => c.value === "global")), id + "Scope");
 }
 
 // --- parseAccelerator ---

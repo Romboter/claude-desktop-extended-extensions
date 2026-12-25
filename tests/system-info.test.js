@@ -10,8 +10,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {
   const man = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
-  ok(man.name === "system-info" && man.version === "0.1.1" && !man.live && !man.patches, "manifest: main+page, not live, no patches");
-  ok(/^## 0\.1\.1$/m.test(fs.readFileSync(path.join(dir, "CHANGELOG.md"), "utf8")), "changelog has a 0.1.1 section");
+  ok(man.name === "system-info" && man.version === "0.1.2" && !man.live && !man.patches, "manifest: main+page, not live, no patches");
+  ok(/^## 0\.1\.2$/m.test(fs.readFileSync(path.join(dir, "CHANGELOG.md"), "utf8")), "changelog has a 0.1.2 section");
 
   console.log("\nA. Main sampler");
   const m = require(path.join(dir, "main.js"));

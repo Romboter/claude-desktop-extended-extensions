@@ -181,9 +181,8 @@ import { fiberOf } from "../../shared/react-fiber.js";
   }
   function lineText(st) {
     var d = st.snapshot.deadline;
-    if (!Number.isSafeInteger(d)) return "The PR auto-archive delay starts at the next archive sweep.";
-    return d > st.now ? "The PR auto-archive delay has about " + remaining(d, st.now) + " left."
-      : "The PR auto-archive delay has ended.";
+    if (!Number.isSafeInteger(d)) return "Archive delay starts at the next archive check.";
+    return d > st.now ? "Archive delay: about " + remaining(d, st.now) + " left." : "Archive delay has ended.";
   }
   function lineClass(view) {
     if (view.status === view.root) return view.status.className;
@@ -223,6 +222,7 @@ import { fiberOf } from "../../shared/react-fiber.js";
     box.className = "flex flex-col gap-1 px-2 py-1";
     var button = document.createElement("button");
     button.type = "button";
+    button.style.textDecoration = "underline"; // reads as a control, not as another status line
     button.className = "text-footnote text-muted-as-secondary hover:text-text-primary text-left";
     button.title = "Turns off Auto-archive on merge or close for this session, the same setting as in the PR menu";
     button.addEventListener("click", function () { keep(id); });
@@ -236,11 +236,11 @@ import { fiberOf } from "../../shared/react-fiber.js";
     var changes = view.changes && view.changes.parentNode && view.aside.contains(view.changes) ? view.changes : null;
     if (!changes) warn("rail-changes", "no section in the Session details aside resolves to the rail card with id \"pullRequests\"; the keep button goes to the end of the aside");
     var button = box.firstChild;
-    setText(button, st.keeping ? "Keeping session..." : "Keep this session");
+    setText(button, st.keeping ? "Keeping session\u2026" : "Keep this session");
     if (button.disabled !== st.keeping) button.disabled = st.keeping;
     var alert = box.childNodes[1] || null;
     if (st.error) {
-      if (!alert) { alert = document.createElement("span"); alert.setAttribute("role", "alert"); alert.className = "text-footnote"; box.appendChild(alert); }
+      if (!alert) { alert = document.createElement("span"); alert.setAttribute("role", "alert"); alert.className = "text-footnote text-danger"; box.appendChild(alert); }
       setText(alert, st.error);
     } else if (alert) alert.remove();
     if (changes) { if (changes.nextSibling !== box) changes.parentNode.insertBefore(box, changes.nextSibling); }

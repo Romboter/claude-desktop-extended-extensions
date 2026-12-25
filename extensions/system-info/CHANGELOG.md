@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2
+Narrow side panels no longer wrap the rows, and a failed reading says so instead of showing dashes forever. Warning colour follows the theme. The "Updates every 2 s." line is gone.
+
 ## 0.1.1
 Windows: load and cache are left out instead of shown as zero, and `~\` folders are expanded. The System section can be dragged to another place in the side panel.
 

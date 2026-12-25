@@ -26,7 +26,7 @@ import { reportHealth } from "../../shared/health.js";
   var KEY_MORE = "cdx-system-info-more";
   var KEY_POS = "cdx-system-info-pos";
   var DEG = "\u00b0", DOT = " \u00b7 ", DASH = "\u2014";
-  var AMBER = "#d9922b";
+  var AMBER = "var(--cds-text-warning,#b7791f)";
   var NS = "http://www.w3.org/2000/svg";
   var ICONS = {
     cpu: "M8 2.5v3M12 2.5v3M8 14.5v3M12 14.5v3M2.5 8h3M2.5 12h3M14.5 8h3M14.5 12h3",
@@ -55,6 +55,7 @@ import { reportHealth } from "../../shared/health.js";
   var collapsed = store(KEY_COLLAPSED);
   var more = store(KEY_MORE);
   var data = null;
+  var fails = 0; // consecutive failed polls
   var wrap = null, refs = null;
   var timer = null, inflight = 0, observer = null, pending = null, lastEnsure = 0, buildFailedAt = 0;
 
@@ -173,8 +174,9 @@ import { reportHealth } from "../../shared/health.js";
     col.style.cssText = "flex:1;gap:6px";
     var head = el("div", "flex text-body text-primary");
     head.style.cssText = "align-items:baseline;gap:8px;line-height:20px";
-    var label = el("span", "", name); label.style.flex = "1";
-    var detail = el("span", "text-footnote text-secondary tabular-nums", "");
+    head.style.whiteSpace = "nowrap";
+    var label = el("span", "shrink-0", name); label.style.flex = "1 0 auto";
+    var detail = el("span", "min-w-0 truncate text-footnote text-secondary tabular-nums", "");
     var pct = el("span", "tabular-nums", DASH);
     head.appendChild(label); head.appendChild(detail); head.appendChild(pct);
     var b = bar(4);
@@ -245,7 +247,7 @@ import { reportHealth } from "../../shared/health.js";
     var cores = el("div", "flex");
     cores.setAttribute("data-cdx-system-cores", "");
     cores.style.cssText = "align-items:flex-end;gap:3px;height:20px";
-    cores.setAttribute("aria-label", "Use per thread");
+    cores.setAttribute("role", "img");
     var cpuModel = line(""), cpuLoad = line(""), cpuTemp = line("");
     cpuTemp.setAttribute("data-cdx-system-temp", "");
     cpu.extra.appendChild(cores); cpu.extra.appendChild(cpuModel); cpu.extra.appendChild(cpuLoad); cpu.extra.appendChild(cpuTemp);
@@ -258,7 +260,8 @@ import { reportHealth } from "../../shared/health.js";
     mem.extra.appendChild(memAvail); mem.extra.appendChild(swapHead); mem.extra.appendChild(swapBar.track);
     var diskSize = line("");
     disk.extra.appendChild(diskSize);
-    var foot = line("Updates every 2 s.");
+    var foot = line("Could not read system usage. Retrying.");
+    foot.setAttribute("role", "status");
     foot.style.padding = "4px 8px 2px 38px";
     var moreBtn = el("button", moreTemplate ? moreTemplate.className : "flex min-h-list-row w-full min-w-0 items-center px-sm text-start text-secondary hover:text-primary rounded");
     moreBtn.type = "button";
@@ -286,7 +289,7 @@ import { reportHealth } from "../../shared/health.js";
     refs = {
       section: section, base: section.className, h: h, panel: panel, cpu: cpu, mem: mem, disk: disk, cores: cores,
       cpuModel: cpuModel, cpuLoad: cpuLoad, cpuTemp: cpuTemp, memAvail: memAvail, swapHead: swapHead, swapVal: swapVal,
-      swapBar: swapBar, diskSize: diskSize, foot: foot, moreLabel: moreLabel
+      swapBar: swapBar, diskSize: diskSize, foot: foot, moreBtn: moreBtn, moreLabel: moreLabel
     };
     return card;
   }
@@ -306,10 +309,13 @@ import { reportHealth } from "../../shared/health.js";
     r.h.summary.className = r.h.summaryBase + (collapsed ? "" : " invisible");
     r.h.summary.setAttribute("aria-hidden", collapsed ? "false" : "true");
     show(r.panel, !collapsed);
-    [r.cpu.extra, r.mem.extra, r.disk.extra, r.foot].forEach(function (n) { show(n, more); });
+    [r.cpu.extra, r.mem.extra, r.disk.extra].forEach(function (n) { show(n, more); });
+    var failed = fails >= (d ? 3 : 1); // old numbers survive a missed poll or two
+    show(r.foot, failed);
+    r.moreBtn.setAttribute("aria-expanded", more ? "true" : "false");
     r.moreLabel.textContent = more ? "Show less" : "Show more";
 
-    if (!d) { r.h.summary.textContent = ""; return; }
+    if (!d) { r.h.summary.textContent = failed ? "Not available" : ""; return; }
     var dk = d.disk; // null when the folder's file system did not answer in time
     r.h.summary.textContent = "CPU " + d.cpu.pct + "%" + DOT + "Mem " + Math.round(100 * d.mem.used / d.mem.total) + "%" + DOT + "Disk " + (dk ? dk.pct + "%" : DASH);
 
@@ -318,7 +324,9 @@ import { reportHealth } from "../../shared/health.js";
     r.cpu.pct.textContent = d.cpu.pct + "%"; level(r.cpu.pct, d.cpu.pct); paint(r.cpu.fill, d.cpu.pct);
     r.mem.detail.textContent = gib(d.mem.used) + " / " + gib(d.mem.total) + " GiB";
     r.mem.pct.textContent = memPct + "%"; level(r.mem.pct, memPct); paint(r.mem.fill, memPct);
+    r.mem.detail.title = r.mem.detail.textContent;
     r.disk.detail.textContent = dk ? gib(dk.free) + " GiB free" : "";
+    r.disk.detail.title = r.disk.detail.textContent;
     r.disk.pct.textContent = dk ? dk.pct + "%" : DASH; level(r.disk.pct, dk ? dk.pct : 0); paint(r.disk.fill, dk ? dk.pct : 0);
 
     if (!more) return;
@@ -330,6 +338,7 @@ import { reportHealth } from "../../shared/health.js";
       t.firstChild.style.cssText = "width:100%;height:0;background:currentColor;opacity:.75";
       r.cores.appendChild(t);
     }
+    r.cores.setAttribute("aria-label", "Use per thread: " + per.join("%, ") + "%");
     per.forEach(function (p, i) {
       var f = r.cores.children[i].firstChild;
       f.style.height = Math.max(p, 5) + "%";
@@ -365,12 +374,14 @@ import { reportHealth } from "../../shared/health.js";
     try { p = api.invoke("system-info", "sample", folder()); } catch (e) { inflight = 0; return; }
     Promise.resolve(p).then(function (res) {
       if (inflight === mine) inflight = 0;
-      if (!res || res.ok !== true) { if (!res || res.error !== "window hidden") warn("sample", (res && res.error) || "no answer"); return; }
+      if (!res || res.ok !== true) { if (!res || res.error !== "window hidden") { warn("sample", (res && res.error) || "no answer"); fails++; render(); } return; }
+      fails = 0;
       data = res;
       render();
     }, function (err) {
       if (inflight === mine) inflight = 0;
       warn("sample", String((err && err.message) || err));
+      fails++; render();
     });
   }
 
@@ -417,7 +428,7 @@ import { reportHealth } from "../../shared/health.js";
     }
     function move(e) {
       if (!moving && Math.abs(e.clientY - y0) < 4) return;
-      if (!moving) { moving = true; line = el("div"); line.style.cssText = "position:fixed;height:2px;border-radius:1px;background:var(--accent-main-100,#d97757);pointer-events:none;z-index:9999"; document.body.appendChild(line); document.body.style.userSelect = "none"; }
+      if (!moving) { moving = true; line = el("div"); line.style.cssText = "position:fixed;height:2px;border-radius:1px;background:var(--cds-text-primary,#d97757);pointer-events:none;z-index:9999"; document.body.appendChild(line); document.body.style.userSelect = "none"; }
       var t = target(e.clientY); to = t.n;
       if (!t.list.length) { line.style.display = "none"; return; }
       var ref = t.list[Math.min(to, t.list.length - 1)].getBoundingClientRect();

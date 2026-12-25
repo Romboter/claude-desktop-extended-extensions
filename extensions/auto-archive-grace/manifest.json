@@ -1,6 +1,6 @@
 {
   "name": "auto-archive-grace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Romboter",
   "description": "Delays the app's automatic archive of a session after its PR merges or closes, by a number of minutes you set. The Code page shows the time left and a Keep this session button. 0 minutes = the app's normal behavior. Works on claude.ai and, through the same page script, on the 3P app://localhost page; the 3P-only ion-dist splice is not included.",
   "tags": [
