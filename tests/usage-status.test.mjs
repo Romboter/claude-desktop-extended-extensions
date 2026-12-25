@@ -18,7 +18,7 @@ const bad = [];
 const check = (c, n) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) bad.push(n); };
 
 const man = JSON.parse(readFileSync(join(EXT, "manifest.json"), "utf8"));
-check(man.name === "usage-status" && man.version === "0.1.0" && man.live === true && !man.main && !man.patches, "manifest: page/css-only, live, 0.1.0");
+check(man.name === "usage-status" && man.version === "0.1.1" && man.live === true && !man.main && !man.patches, "manifest: page/css-only, live, 0.1.1");
 check(/^## 0\.1\.0$/m.test(readFileSync(join(EXT, "CHANGELOG.md"), "utf8")), "changelog has ## 0.1.0");
 check(!/[^\x00-\x7f]/.test(PAGE_JS) && !/[^\x00-\x7f]/.test(PAGE_CSS), "page and css are ASCII");
 

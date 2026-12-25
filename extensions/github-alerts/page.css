@@ -75,10 +75,10 @@ blockquote.cdb-alert-host > p.cdb-alert-head-empty {
 blockquote.cdb-alert-host > p.cdb-alert-head::before {
   content: var(--cdb-label, "Note");
   display: block;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.875rem;
   line-height: 1.45;
-  color: var(--cdb-accent, hsl(var(--accent-100, 215 80% 55%)));
+  color: color-mix(in srgb, var(--cdb-accent, hsl(var(--accent-100, 215 80% 55%))) 70%, var(--cds-text-primary, currentColor));
   margin: 0 0 0.35rem;
 }
 
@@ -93,10 +93,10 @@ blockquote.cdb-alert-host > p.cdb-alert-head > .cdb-alert-title {
   align-items: center;
   gap: 0.4rem;
   margin: 0 0 0.4rem;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.875rem;
   line-height: 1.25;
-  color: var(--cdb-accent, hsl(var(--accent-100, 215 80% 55%)));
+  color: color-mix(in srgb, var(--cdb-accent, hsl(var(--accent-100, 215 80% 55%))) 70%, var(--cds-text-primary, currentColor));
   user-select: none;
 }
 

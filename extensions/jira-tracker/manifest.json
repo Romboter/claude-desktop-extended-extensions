@@ -1,6 +1,6 @@
 {
   "name": "jira-tracker",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "author": "Romboter",
   "description": "A Jira page over the Code tab: your tickets as a list or board, the ticket detail, status changes, and Send to agent, which starts a session on the ticket. Jira Cloud only.",
   "tags": [

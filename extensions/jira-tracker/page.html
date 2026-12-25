@@ -267,6 +267,31 @@ main.split #results .col { max-width: none; }
 .card .cfoot { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
 .card .cfoot .avatar { margin-left: auto; }
 .card .cstatus { height: 20px; padding: 0 6px; font-size: 11px; line-height: 20px; border-radius: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50%; }
+.setup { max-width: 460px; margin: 24px auto; display: flex; flex-direction: column; gap: 12px; }
+.setup h2 { margin: 0; font-size: 15px; font-weight: 520; line-height: 20px; }
+.setup p, .setup details { margin: 0; color: var(--muted); font-size: 13px; line-height: 18px; }
+.setup p:empty { display: none; }
+.setup a { color: var(--accent); }
+.setup label { display: flex; flex-direction: column; gap: 4px; font-weight: 435; }
+.setup input { height: 32px; font-weight: 400; }
+.setup summary { cursor: pointer; }
+.setup details div { margin-top: 4px; }
+.setup-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.setup-actions button { height: 32px; padding: 0 12px; border-radius: 8px; }
+.setup-actions button:last-child { margin-left: auto; }
+#results { container-type: inline-size; }
+@container (max-width: 560px) {
+  .item { gap: 8px; }
+  .item:not(.child) .when, .item .send { display: none; }
+  .item:not(.child) .line1 { flex-wrap: wrap; row-gap: 4px; }
+  .item:not(.child) .sum { flex-basis: 100%; }
+}
+@media (max-width: 600px) {
+  .col { padding: 0 16px; }
+  .head-title { min-height: 56px; }
+  .head-bar { margin-top: 12px; gap: 8px; }
+  .divider { display: none; }
+}
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -287,7 +312,7 @@ main.split #results .col { max-width: none; }
           <label id="searchbox" class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input id="jql" type="text" placeholder="Search or JQL" aria-label="Search tickets or type JQL" maxlength="2000"></label>
           <button id="filter" class="icon" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Project: All projects" title="Project"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M6.5 12h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
           <button id="sort" class="icon" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Sort: Updated" title="Sort"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M5 13l-2.5-2.5M5 13l2.5-2.5M11 13V3M11 3L8.5 5.5M11 3l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button id="setup" class="icon" type="button" aria-label="Jira setup" title="Jira setup">&#9881;</button>
+          <button id="setup" class="icon" type="button" aria-label="Jira setup" title="Jira setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
           <button id="query" class="primary" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Query actions"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Query<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 6.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
       </div>

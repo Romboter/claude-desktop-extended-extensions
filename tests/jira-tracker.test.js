@@ -10,7 +10,7 @@ const sample = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "jira
 assert.strictEqual(sample.version, "19.39161.4");
 
 // --- manifest
-assert.strictEqual(manifest.version, "0.1.4");
+assert.strictEqual(manifest.version, "0.1.5");
 assert(manifest.author && manifest.tags.length);
 assert(/^## 0\.1\.0$/m.test(fs.readFileSync(path.join(ext, "CHANGELOG.md"), "utf8")));
 for (const f of [manifest.main, manifest.page, manifest.css]) assert(fs.existsSync(path.join(ext, f)), f);

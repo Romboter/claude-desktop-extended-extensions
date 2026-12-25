@@ -1,4 +1,4 @@
-import { removeAll, textNodes, setClass, stripAttrs, fiberFrameMode, norm } from "../../shared/sidebar-row.js";
+import { removeAll, setClass, stripAttrs, fiberFrameMode, norm } from "../../shared/sidebar-row.js";
 import { sidebarMenu } from "../../shared/sidebar-menu.js";
 import { reportHealth } from "../../shared/health.js";
 (function () {
@@ -66,15 +66,6 @@ import { reportHealth } from "../../shared/health.js";
       return !(b.parentNode && b.parentNode.closest && b.parentNode.closest("button")) && norm(ownLabel(b)) !== "";
     });
   }
-  function ownLabel(node) {
-    var out = "";
-    for (var i = 0; i < node.childNodes.length; i++) {
-      var c = node.childNodes[i];
-      if (c.nodeType === 3) out += c.nodeValue;
-      else if (c.nodeType === 1 && c.tagName !== "KBD" && !c.matches(INTERACTIVE)) out += ownLabel(c);
-    }
-    return out;
-  }
   function onCodeTab() {
     var side = document.querySelector('[data-testid="sidebar"]');
     var mode = fiberFrameMode(side);
@@ -129,6 +120,7 @@ import { reportHealth } from "../../shared/health.js";
     id: "jira", label: "Jira", icon: icon, row: "[" + ATTR + "]", after: ["Artifacts", "Your library", "Scheduled"],
     isPinned: function () { return sidebarPinned; }, toggle: togglePinned, activate: function () { toggle(); }
   });
+  var ownLabel = menu.ownLabel; // the same label reading as the other sidebar extensions
   function sidebar() {
     var a = first(ANCHORS.row);
     for (var i = 0; a && i < ANCHORS.sidebar.length; i++) {
@@ -156,39 +148,14 @@ import { reportHealth } from "../../shared/health.js";
     svg.setAttribute("height", "1em");
     svg.setAttribute("aria-hidden", "true");
     var path = document.createElementNS(SVGNS, "path");
-    path.setAttribute("d", "M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5V8a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5V12a2 2 0 0 0 0-4z M8 7.5h4 M8 10h4 M8 12.5h2");
+    path.setAttribute("d", "M3.5 6A1.5 1.5 0 0 1 5 4.5h10A1.5 1.5 0 0 1 16.5 6v2.25a1.75 1.75 0 0 0 0 3.5V14a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 14v-2.25a1.75 1.75 0 0 0 0-3.5z M7.5 8.5h5 M7.5 11.5h3");
     path.setAttribute("fill", "none");
     path.setAttribute("stroke", "currentColor");
-    path.setAttribute("stroke-width", "1.4");
+    path.setAttribute("stroke-width", "1.5");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
     svg.appendChild(path);
     return svg;
-  }
-  function placeIcon(target) {
-    var old = target.querySelector("svg");
-    if (old) {
-      var next = icon(), cls = old.getAttribute("class");
-      if (cls) next.setAttribute("class", cls);
-      old.replaceWith(next);
-      return;
-    }
-    var glyphs = textNodes(target).filter(function (n) { return /\p{Co}/u.test(n.nodeValue); });
-    if (!glyphs.length) { target.insertBefore(icon(), target.firstChild); return; }
-    var g = glyphs[0], box = g.parentNode;
-    if (box !== target && norm(box.textContent) === "") {
-      while (box.firstChild) box.removeChild(box.firstChild);
-      box.appendChild(icon());
-    } else {
-      box.insertBefore(icon(), g);
-    }
-    glyphs.forEach(function (n) { n.nodeValue = n.nodeValue.replace(/\p{Co}/gu, ""); });
-  }
-  function relabel(node) {
-    var done = false;
-    textNodes(node).forEach(function (t) {
-      if (!done && norm(t.nodeValue)) { t.nodeValue = "Jira"; done = true; }
-      else if (done) t.nodeValue = "";
-    });
-    if (!done) node.appendChild(document.createTextNode("Jira"));
   }
   function targetOf(row) { return row.matches("a,button") ? row : row.querySelector("a,button") || row; }
   function build(model) {
@@ -200,8 +167,8 @@ import { reportHealth } from "../../shared/health.js";
     row.querySelectorAll('kbd,[data-cds="Badge"]').forEach(function (n) { n.remove(); });
     stripAttrs(row, MODEL_STATE);
     if (link) { link.removeAttribute("href"); link.setAttribute("role", "button"); link.setAttribute("tabindex", "0"); }
-    placeIcon(target);
-    relabel(target);
+    menu.placeIcon(row, target);
+    menu.relabel(target);
     target.setAttribute("aria-label", "Jira");
     target.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); toggle("row"); });
     target.addEventListener("keydown", function (ev) {

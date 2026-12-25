@@ -170,23 +170,25 @@
   function showSetup() {
     var box = $("results");
     clear(box);
-    var form = box.appendChild(el("form", "col"));
-    form.style.cssText = "max-width:460px;margin:32px auto;display:flex;flex-direction:column;gap:10px";
+    var form = box.appendChild(el("form", "col setup"));
     function field(label, type, value, ph) {
       var l = form.appendChild(el("label", "", label)), i = el("input");
-      l.style.cssText = "display:flex;flex-direction:column;gap:4px";
       i.type = type; i.value = value || ""; if (ph) i.placeholder = ph; i.autocomplete = "off";
       l.appendChild(i);
       return i;
     }
-    form.appendChild(el("div", "", "Jira Cloud only. Create an API token at id.atlassian.com/manage-profile/security/api-tokens. The token is stored encrypted for this profile and never shown again."));
-    var out = el("div", "");
+    form.appendChild(el("h2", "", "Set up Jira"));
+    var intro = form.appendChild(el("p", "", "Jira Cloud only. The token is stored encrypted for this profile and never shown again. "));
+    var link = intro.appendChild(el("a", "", "Create an API token"));
+    link.href = "https://id.atlassian.com/manage-profile/security/api-tokens";
+    var out = el("p", "");
+    out.setAttribute("role", "status");
     api.prefRead().then(function (p) {
       var last = p || {};
-      var site = field("Site (https://your-team.atlassian.net)", "text", last.site), mail = field("Atlassian email", "text", last.email),
-        token = field("API token (write-only)", "password", "", last.tokenSet ? "saved; leave empty to keep" : "");
+      var site = field("Site", "text", last.site, "https://your-team.atlassian.net"), mail = field("Atlassian email", "text", last.email),
+        token = field("API token", "password", "", last.tokenSet ? "saved; leave empty to keep" : "");
       if (last.ok && !last.keyringOk) { token.disabled = true; out.textContent = "The system keyring is not available (" + (last.keyringBackend || "unknown") + "), so a token cannot be stored."; }
-      var row = el("div"); row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap";
+      var row = el("div", "setup-actions");
       function why(r) { return (r && (r.error || r.message)) || "unknown error"; }
       function save() {
         var fields = { site: site.value.trim(), email: mail.value.trim() };
@@ -203,7 +205,6 @@
           out.textContent = "Saved."; return true;
         });
       }
-      row.appendChild(button("Save", function () { save().then(function (ok) { if (ok) init(); }); }));
       row.appendChild(button("Save and test", function () {
         save().then(function (ok) {
           if (!ok) return;
@@ -214,18 +215,20 @@
               (r.checks || []).map(function (c) { return c.feature + ": " + c.text; }).join(" | ");
           });
         });
-      }));
+      }, "primary"));
+      row.appendChild(button("Save", function () { save().then(function (ok) { if (ok) init(); }); }));
+      row.appendChild(button("Back", function () { init(); }));
       row.appendChild(button("Forget token", function () {
         api.prefSet({ token: null }).then(function (r) {
           if (!r || !r.ok) { out.textContent = "Could not forget the token: " + why(r); return; }
           last = r; token.placeholder = ""; out.textContent = "Token forgotten.";
         });
       }));
-      row.appendChild(button("Back", function () { init(); }));
       form.appendChild(row);
       form.appendChild(out);
-      form.appendChild(el("div", "", "A classic token needs no scopes. A scoped token needs these:"));
-      (last.scopes || []).forEach(function (g) { form.appendChild(el("div", "", g.name + ": " + g.scopes.join(", "))); });
+      var scopes = form.appendChild(el("details"));
+      scopes.appendChild(el("summary", "", "Scopes for a scoped token (a classic token needs none)"));
+      (last.scopes || []).forEach(function (g) { scopes.appendChild(el("div", "", g.name + ": " + g.scopes.join(", "))); });
       form.addEventListener("submit", function (ev) { ev.preventDefault(); });
     });
   }
@@ -328,7 +331,7 @@
   function render() {
     var box = resultsCol();
     if (st.notice) box.appendChild(el("div", "notice", st.notice));
-    if (!st.records.length) { box.appendChild(el("div", "empty", "No tickets match.")); return; }
+    if (!st.records.length) { box.appendChild(el("div", "empty", "No tickets match. Try another tab or search.")); return; }
     if (st.view === "board") renderBoard(box);
     else {
       var nested = nestedKeys();

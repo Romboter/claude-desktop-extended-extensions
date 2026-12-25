@@ -340,7 +340,7 @@ import { sidebarMenu } from "../../shared/sidebar-menu.js";
       const top = element('div', 'up-top');
       top.append(element('span', 'up-label', row.label), element('span', 'up-meta', row.meta));
       const track = element('div', 'up-track');
-      const fill = element('div', 'up-fill');
+      const fill = element('div', row.used >= 80 ? 'up-fill up-ctx-full' : 'up-fill'); // same warning point as Context
       fill.style.width = row.used + '%';
       track.append(fill);
       const container = element('div', 'up-row');

@@ -1,6 +1,6 @@
 {
   "name": "github-alerts",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "page": "page.js",
   "css": "page.css",
   "probe": "typeof window.__cdbGhAlerts + \" v\" + (window.__cdbGhAlerts && window.__cdbGhAlerts.version)",
