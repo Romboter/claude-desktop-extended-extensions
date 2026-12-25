@@ -1,0 +1,11 @@
+{
+  "name": "files-activity",
+  "version": "0.1.1",
+  "description": "The Files tab follows what Claude reads and edits and shimmers the file's name (purple for a read, orange for an edit). Also draws git marks for repos nested inside the session folder.",
+  "author": "Romboter",
+  "tags": ["Files", "Code"],
+  "page": "page.js",
+  "css": "page.css",
+  "main": "main.js",
+  "probe": "typeof window.__cdbFilesActivity + \" v\" + (window.__cdbFilesActivity && window.__cdbFilesActivity.version)"
+}
