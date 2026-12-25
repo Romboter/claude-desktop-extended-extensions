@@ -1,0 +1,7 @@
+# Changelog
+
+## 0.1.1
+Record a key binding by pressing it instead of typing it. Voice mode finds the app's renamed voice button and is no longer limited to Chat.
+
+## 0.1.0
+Ported from the claude-desktop-extra fork. Bind keys for Voice mode, New voice chat, Read aloud and Send now in the extension settings; each can be app-only or global. Changes apply after a restart. Dropped from the fork: the Linux-only gate, the recorder UI, the Wayland portal probe and the --trigger-shortcut CLI.

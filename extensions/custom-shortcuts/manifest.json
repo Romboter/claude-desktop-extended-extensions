@@ -1,0 +1,87 @@
+{
+  "name": "custom-shortcuts",
+  "version": "0.1.1",
+  "main": "main.js",
+  "page": "page.js",
+  "probe": "typeof window.__cdxCustomShortcuts + \" \" + JSON.stringify(window.__cdxCustomShortcuts && window.__cdxCustomShortcuts.state())",
+  "author": "Romboter",
+  "description": "Your own keyboard shortcuts for Voice mode, New voice chat, Read aloud and Send now on a queued message.",
+  "settings": [
+    {
+      "key": "voiceMode",
+      "type": "shortcut",
+      "label": "Voice mode in current chat",
+      "help": "Open or exit Voice mode in the chat you have open. Example: Ctrl+Alt+V. Leave empty to leave it unbound.",
+      "default": ""
+    },
+    {
+      "key": "voiceModeScope",
+      "type": "choice",
+      "label": "Voice mode in current chat: scope",
+      "help": "App: only while Claude is focused. Global: works from any app.",
+      "choices": [
+        "app",
+        "global"
+      ],
+      "default": "app"
+    },
+    {
+      "key": "newVoiceChat",
+      "type": "shortcut",
+      "label": "New voice chat",
+      "help": "Open a new chat and start Voice mode immediately. Example: Ctrl+Alt+V. Leave empty to leave it unbound.",
+      "default": ""
+    },
+    {
+      "key": "newVoiceChatScope",
+      "type": "choice",
+      "label": "New voice chat: scope",
+      "help": "App: only while Claude is focused. Global: works from any app.",
+      "choices": [
+        "app",
+        "global"
+      ],
+      "default": "app"
+    },
+    {
+      "key": "readAloud",
+      "type": "shortcut",
+      "label": "Read aloud latest reply",
+      "help": "Start, pause or resume Read Aloud on Claude's newest reply. Example: Ctrl+Alt+V. Leave empty to leave it unbound.",
+      "default": ""
+    },
+    {
+      "key": "readAloudScope",
+      "type": "choice",
+      "label": "Read aloud latest reply: scope",
+      "help": "App: only while Claude is focused. Global: works from any app.",
+      "choices": [
+        "app",
+        "global"
+      ],
+      "default": "app"
+    },
+    {
+      "key": "sendNow",
+      "type": "shortcut",
+      "label": "Send queued message now",
+      "help": "Click \"Send now\" on a queued message. Example: Ctrl+Alt+V. Leave empty to leave it unbound.",
+      "default": ""
+    },
+    {
+      "key": "sendNowScope",
+      "type": "choice",
+      "label": "Send queued message now: scope",
+      "help": "App: only while Claude is focused. Global: works from any app.",
+      "choices": [
+        "app",
+        "global"
+      ],
+      "default": "app"
+    }
+  ],
+  "tags": [
+    "Keyboard",
+    "Voice"
+  ]
+}
