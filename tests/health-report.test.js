@@ -1,0 +1,10 @@
+const assert = require("assert"), vm = require("vm"), path = require("path");
+const sent = [], ctx = { window: {} };
+const code = require("esbuild").buildSync({ entryPoints: [path.join(__dirname, "..", "shared", "health.js")], bundle: true, format: "iife", globalName: "shared", write: false }).outputFiles[0].text;
+vm.runInNewContext(code + ";this.r=shared.reportHealth;", ctx);
+ctx.r("x", "broken", "gone");
+assert.strictEqual(sent.length, 0, "no cdx.health: nothing happens");
+ctx.window.cdx = { health: (...a) => sent.push(a.join(":")) };
+for (const s of ["ok", "broken", "broken", "ok"]) ctx.r("x", s, "why");
+assert.deepStrictEqual(sent, ["x:broken:why", "x:ok:why"]);
+console.log("health-report.test ok");

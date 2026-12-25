@@ -1,0 +1,38 @@
+# Tests, and every extension's patches against the newest official app. Lives here so it never blocks a core release.
+name: check
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * *" # catches a new app release
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: windows-latest # some extensions are Windows only; the DOM tests use the installed Chrome
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - shell: bash
+        run: |
+          fail=0
+          for f in tests/*.test.js tests/*.test.mjs; do echo "== $f"; node "$f" || fail=1; done
+          exit $fail
+  patches:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { repository: Romboter/claude-desktop-extended, path: .core }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 24 } # the app's code uses "await using", which Node 22 cannot parse
+      - name: Fetch the newest official app (verified) and check the patches
+        run: |
+          bash .core/build/fetch-deb.sh "$RUNNER_TEMP/official"
+          dpkg-deb -x "$RUNNER_TEMP"/official/*.deb "$RUNNER_TEMP/tree"
+          asar=$(find "$RUNNER_TEMP/tree" -name app.asar | head -n1)
+          npx --yes @electron/asar@3.4.1 extract "$asar" "$RUNNER_TEMP/contents"
+          CDX_LOADER="$PWD/.core/loader/source.js" node scripts/check-patches.js "$RUNNER_TEMP/contents/.vite/build" --strict
