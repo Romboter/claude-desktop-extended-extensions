@@ -1,7 +1,8 @@
 {
   "name": "sidebar-sessions",
   "title": "Sessions in sidebar",
-  "version": "0.1.1",
+  "version": "0.1.2",
+  "deprecated": "Claude now has this built in: Your library, Code tab.",
   "description": "Open all your sessions, active and archived, from the sidebar.",
   "details": "Open all your sessions, active and archived, from a Sessions row in the sidebar.",
   "author": "Romboter",

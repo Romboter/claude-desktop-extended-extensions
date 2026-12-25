@@ -23,7 +23,7 @@ The catalog is private until launch, so Browse catalog does not work yet.
 
 | Extension | What you get | Limits |
 |---|---|---|
-| [sidebar-sessions](extensions/sidebar-sessions) | All sessions, one click from the sidebar | |
+| [sidebar-sessions](extensions/sidebar-sessions) | All sessions, one click from the sidebar | Deprecated: built into Claude (Your library, Code tab) |
 | [usage-status](extensions/usage-status) | Plan usage, session states and colors | |
 | [cache-warm](extensions/cache-warm) | Prompt cache kept warm while you're away | Uses some usage |
 | [transcript-limits](extensions/transcript-limits) | Very large sessions load in full | Uses more memory |
@@ -70,6 +70,7 @@ Open a pull request that adds an entry to `index.json`:
 | `name` | Letters, digits, `-` and `_`. Must not clash with a bundled extension. |
 | `description` | 90 characters or fewer: the app cuts it to one line. Put platform limits first. |
 | `details` | Optional longer text. Taken from the manifest, like `title`. |
+| `deprecated` | Optional. Why the extension is no longer needed. Taken from the manifest. |
 | `url` | https, pointing at a zip with `manifest.json` at its top (or inside one top folder). |
 | `sha256` | The app refuses a zip that does not match, so each release needs a new hash. |
 | `tags` | Optional, up to 6 short words for the app's tag filter. Taken from the manifest. |

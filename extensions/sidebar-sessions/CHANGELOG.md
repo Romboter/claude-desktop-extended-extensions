@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2
+Marked as deprecated: Claude now has this built in (Your library, Code tab).
+
 ## 0.1.1
 Toggling the row from Edit sidebar or the More menu is now saved (needs a loader with `cdx.setOption`; older loaders keep it for the page only).
 
