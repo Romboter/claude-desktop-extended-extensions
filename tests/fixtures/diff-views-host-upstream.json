@@ -1,0 +1,5 @@
+{
+  "note": "Stand-in written for this test. Not application code.",
+  "spawn": "spawn(t){let f=this.nextId++,{command:l,args:u,cwd:d}=t,p={type:\"spawn\",id:f,command:l,args:u,cwd:d,env:t.env};return this.post(p),new pe(e=>this.post(e),f)}",
+  "stdin": "this.write=e=>this.post({type:\"stdin\",id:t,data:e}),"
+}

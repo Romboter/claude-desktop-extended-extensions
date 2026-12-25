@@ -1,0 +1,32 @@
+{
+  "name": "diff-views",
+  "version": "0.2.5",
+  "main": "main.js",
+  "page": "page.js",
+  "author": "Romboter",
+  "description": "Adds a scope dropdown to the Code tab diff panel next to the branch menu: Working tree, Branch changes (against the detected base branch) or Latest turn. Also corrects the base branch label. Needs a Code session started after the app starts, in the repo or in a folder above it.",
+  "tags": [
+    "Code",
+    "Git"
+  ],
+  "patches": [
+    {
+      "target": "index.chunk-*.js",
+      "find": "\\{type:\"spawn\",id:([\\w$]+),command:([\\w$]+),args:([\\w$]+),cwd:([\\w$]+),",
+      "replace": "{type:\"spawn\",id:$1,command:$2,args:$3,cwd:(globalThis.__cdxDvSpawn?.(this,$1,$2,$3,$4),$4),",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "new ([\\w$]+)\\(([\\w$]+)=>this\\.post\\(\\2\\),",
+      "replace": "new $1(Object.assign($2=>this.post($2),{__cdxH:this}),",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "this\\.post\\(\\{type:\"stdin\",id:([\\w$]+),data:([\\w$]+)\\}\\)",
+      "replace": "(globalThis.__cdxDvStdin?.(this,$2),$&)",
+      "count": 1
+    }
+  ]
+}
