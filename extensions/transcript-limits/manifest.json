@@ -3,6 +3,7 @@
   "title": "Large sessions",
   "version": "0.1.0",
   "description": "Open very large Code sessions in full. Uses more memory.",
+  "details": "Open very large Code sessions in full, past the \"too large to load\" limit. Uses more memory.",
   "author": "Romboter",
   "tags": [
     "Code",

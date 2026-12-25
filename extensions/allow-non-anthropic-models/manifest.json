@@ -4,6 +4,7 @@
   "version": "0.2.0",
   "author": "Romboter",
   "description": "Third-party inference mode: use your gateway's DeepSeek, Qwen, GLM and other models.",
+  "details": "Use non-Anthropic models (DeepSeek, Qwen, GLM, Kimi and others) from your own gateway without the app dropping them. Third-party inference mode only.",
   "tags": [
     "3P",
     "Models"

@@ -4,6 +4,7 @@
   "version": "0.1.1",
   "author": "Romboter",
   "description": "Use your system's title bar, or hide the window buttons.",
+  "details": "Use your system's title bar, or hide the window's minimize, maximize and close buttons.",
   "tags": ["Appearance", "Window"],
   "main": "main.js",
   "page": "page.js",

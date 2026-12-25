@@ -10,6 +10,7 @@
   },
   "author": "Romboter",
   "description": "See GitHub-style notes, tips and warnings in chats as colored callouts.",
+  "details": "See GitHub-style notes, tips and warnings in chats as colored callouts.",
   "live": true,
   "settings": [
     {

@@ -69,6 +69,7 @@ Open a pull request that adds an entry to `index.json`:
 |---|---|
 | `name` | Letters, digits, `-` and `_`. Must not clash with a bundled extension. |
 | `description` | 90 characters or fewer: the app cuts it to one line. Put platform limits first. |
+| `details` | Optional longer text. Taken from the manifest, like `title`. |
 | `url` | https, pointing at a zip with `manifest.json` at its top (or inside one top folder). |
 | `sha256` | The app refuses a zip that does not match, so each release needs a new hash. |
 | `tags` | Optional, up to 6 short words for the app's tag filter. Taken from the manifest. |

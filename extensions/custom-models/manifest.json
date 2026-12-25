@@ -4,6 +4,7 @@
   "version": "0.1.3",
   "author": "Romboter",
   "description": "Windows/Linux: use DeepSeek and similar models in local Code sessions, with your key.",
+  "details": "Pick DeepSeek and other Anthropic-compatible models in the Code tab, next to Claude, with your own API key. Local sessions only. Windows and Linux.",
   "tags": [
     "Code",
     "Models"
