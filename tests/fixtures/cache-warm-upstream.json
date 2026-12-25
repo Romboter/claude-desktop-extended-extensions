@@ -1,0 +1,5 @@
+{
+  "note": "Stand-in written for this test. Not application code.",
+  "register": "function EVs(e){xVs(),keep(e)}var DVs=box.r({_registerClaudeCodeSessionManager:()=>EVs});",
+  "cycle": "function W(t,{health:n,usage:_,turnCompleted:b=!1,reason:r}){let C=t.pendingCycle;return C}"
+}

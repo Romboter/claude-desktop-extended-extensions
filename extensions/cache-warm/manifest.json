@@ -1,0 +1,52 @@
+{
+  "name": "cache-warm",
+  "version": "0.2.0",
+  "author": "Romboter",
+  "description": "Keeps a Code session's prompt cache alive: sends one tiny turn shortly before the cache would lapse, within an hours cap and a cost cap you set. Shows a Cache warm row (time left, on/off for the open session) in the sidebar, inside the Usage block when Usage status is on.",
+  "tags": [
+    "Code",
+    "Cost"
+  ],
+  "main": "main.js",
+  "page": "page.js",
+  "css": "page.css",
+  "probe": "typeof window.__cdxCacheWarm",
+  "options": {
+    "hours": 3,
+    "rewrites": 1
+  },
+  "settings": [
+    {
+      "key": "hours",
+      "type": "number",
+      "label": "Warm for hours after my last message",
+      "help": "A session stops being warmed this long after your last real message. A new message resets it.",
+      "min": 1,
+      "max": 48,
+      "default": 3
+    },
+    {
+      "key": "rewrites",
+      "type": "number",
+      "label": "Spend at most this many cache rewrites on pokes",
+      "help": "Each poke costs about a tenth of a cold rewrite. Warming stops for a session once its pokes since your last message would exceed this. 0 = no cost cap.",
+      "min": 0,
+      "max": 20,
+      "default": 1
+    }
+  ],
+  "patches": [
+    {
+      "target": "index.chunk-*.js",
+      "find": "function ([\\w$]+)\\(([\\w$]+)\\)\\{(?=[^{}]{0,200}\\}var [\\w$]+=[\\w$]+\\.r\\(\\{_registerClaudeCodeSessionManager:)",
+      "replace": "function $1($2){try{globalThis.__cdxCw?.install($2)}catch(__cdxE){}",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(function [\\w$]+\\(([\\w$]+),\\{health:([\\w$]+),(?:[\\w$]+:[\\w$]+,){0,12}usage:([\\w$]+),[^}]*?turnCompleted:([\\w$]+)=!1,[^}]*\\}\\)\\{)",
+      "replace": "$1if($5&&$3===\"healthy\"&&$2.pendingCycle)try{globalThis.__cdxCw?.turnEnded($2.sessionId,$4,$2.pendingCycle?.userMessageUuid)}catch(__cdxE){}",
+      "count": 1
+    }
+  ]
+}
