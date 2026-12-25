@@ -1,0 +1,40 @@
+{
+  "name": "session-start-always-allow",
+  "version": "0.2.1",
+  "author": "Romboter",
+  "description": "Native dialog with Allow always for Claude starting other Code sessions (start_session): Deny, Allow once or Allow always, remembered per project and default destination. Forget remembered approvals in its settings.",
+  "tags": [
+    "Code",
+    "Permissions"
+  ],
+  "main": "main.js",
+  "probe": "typeof globalThis.__cdxSs",
+  "options": {
+    "remember": true
+  },
+  "settings": [
+    {
+      "key": "forget",
+      "type": "action",
+      "label": "Remembered approvals",
+      "help": "Delete every \"Allow always\" you have given. Claude will ask again next time.",
+      "button": "Forget approvals",
+      "channel": "forget",
+      "confirm": true
+    }
+  ],
+  "patches": [
+    {
+      "target": "index.chunk-*.js",
+      "find": "let ([\\w$]+)=this\\.cardOfAsk\\(([\\w$]+),([\\w$]+),[\\w$]+,[\\w$]+\\);return (?:[\\w$]+\\.[\\w$]+\\()?this\\.raiseCard\\(\\2,\\1,\\{signal:([\\w$]+),",
+      "replace": "if(globalThis.__cdxSs){let __cdxSsR=await globalThis.__cdxSs.ask(this,$2,$3,$4,(__cdxSsX)=>eval(__cdxSsX),__filename);if(__cdxSsR!==void 0)return __cdxSsR}$&",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "this\\.prompter=new [\\w$]+\\([^()]*\\)",
+      "replace": "$&,this.prompter.__cdxSsDeps={starts:this.starts,forceAsk:this.forceAsk,lookups:this.lookups,answers:this.answers}",
+      "count": 1
+    }
+  ]
+}

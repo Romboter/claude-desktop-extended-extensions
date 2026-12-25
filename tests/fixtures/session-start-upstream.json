@@ -1,0 +1,12 @@
+{
+  "note": "Stand-in written for this test. Not application code.",
+  "sink": "async handleToolPermission(y,r,a,b,S){let D=nu(r);let k=this.cardOfAsk(y,r,b,S);return this.raiseCard(y,k,{signal:a,kind:D})}offersOfAsk(){}",
+  "wire": "this.prompter=new Aw(e,this.lookups,this.fences,this.ledger,this.approvals,this.forceAsk,this.pending),this.questions=[]",
+  "names": [
+    "if(o?.viaHostCliLauncher===!0||t.pUt(o))return;",
+    "if(kind!==\"ordinary\")return t.Kzt(o)?\"org_requires_approval\":void 0;",
+    "c??=t.SRt(o?.query,n).then((r=>{report(\"desktop_ccd_own_ask_rules_read\",r)}));",
+    "class B{a(){}async firstUseSidePlace(e,s,n){if(!(this.on||t.eb(e,(r=>this.config.getSession(r)))))try{n()}catch{}}}",
+    "function $d(e,t,n,r,i,a){if(!e.has(t))return!1;return s.live(t)||over(e,t,n)||over(r,i,a)>=10}"
+  ]
+}
