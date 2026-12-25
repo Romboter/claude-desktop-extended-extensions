@@ -1,0 +1,4 @@
+{
+  "note": "Stand-in written for this test. Not application code.",
+  "escape": "function pAi(){if(!SI){aAi=0;try{if(!u.globalShortcut.register(\"Escape\",uAi))return;SI=!0}catch(e){R.warn(e)}}}function mAi(){SI&&(u.globalShortcut.unregister(\"Escape\"),SI=!1)}function gAi(){zx.currentHolder&&pAi()}function uAi(){aAi++}"
+}
