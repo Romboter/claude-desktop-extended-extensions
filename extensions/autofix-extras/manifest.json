@@ -1,0 +1,94 @@
+{
+  "name": "autofix-extras",
+  "version": "0.1.1",
+  "author": "Romboter",
+  "description": "Auto-fix extras: arm Auto-fix for PRs by authors you list, wake a session when its PR is ready to merge, and forward comments left on a merged PR.",
+  "tags": [
+    "Code",
+    "Auto-fix"
+  ],
+  "main": "main.js",
+  "probe": "typeof globalThis.__cdxAf",
+  "options": {
+    "authors": "",
+    "mergeReady": false
+  },
+  "settings": [
+    {
+      "key": "authors",
+      "type": "text",
+      "label": "Also trust these PR authors",
+      "help": "Space or comma separated host/login pairs, for example github.com/my-app[bot]. Auto-fix then also arms for their PRs. Only the author check is widened; ownership, push access, origin and consent checks stay as the app has them. Empty = the app's normal behaviour.",
+      "default": ""
+    },
+    {
+      "key": "mergeReady",
+      "type": "switch",
+      "label": "Auto-fix notices: ready to merge, comments after merge",
+      "help": "Wakes an Auto-fix session when its PR is ready to merge, and forwards comments left on its PR after it merged. Costs a few GitHub reads per sweep.",
+      "default": false
+    }
+  ],
+  "patches": [
+    {
+      "target": "index.chunk-*.js",
+      "find": "(function [\\w$]+\\([\\w$]+,[\\w$]+,[\\w$]+,([\\w$]+),[\\w$]+,[\\w$]+\\)\\{if\\(![\\w$]+\\?\\.success\\)return[\"`]unreadable[\"`];if\\([\\w$]+\\.login===null\\)return [\\w$]+\\.failed\\?[\"`]unreadable[\"`]:[\"`]no_login[\"`];)if\\(!([\\w$]+\\(\\{user:\\{login:([\\w$]+)\\.author\\}\\},[\\w$]+\\.login\\))\\)return[\"`]not_author[\"`];",
+      "replace": "$1if(!(globalThis.__cdxAf?.author($4.author,$2.host??\"github.com\")===true)&&!$3)return\"not_author\";",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(async enableAutoFixForModel\\([\\w$]+,[\\w$]+,[\\w$]+,([\\w$]+)\\)\\{[\\s\\S]{0,1200}?)if\\(!([\\w$]+\\(\\{user:\\{login:([\\w$]+)\\.author\\}\\},[\\w$]+\\.login\\))\\)return[\"`]not_author[\"`];",
+      "replace": "$1if(!(globalThis.__cdxAf?.author($4.author,$2??\"github.com\")===true)&&!$3)return\"not_author\";",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "ownCreate:await this\\.getGhLogin\\(([\\w$]+)\\)\\.then\\(\\(([\\w$]+)=>\\2===null\\?void 0:([\\w$]+)\\(([\\w$]+),\\2\\)\\)\\)",
+      "replace": "ownCreate:await this.getGhLogin($1).then(($2=>$2===null?void 0:$3($4,$2)||globalThis.__cdxAf?.author($4.user?.login,$1??\"github.com\")===true))",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "([\\w$]+)\\(([\\w$]+),([\\w$]+)\\)(\\|\\|[\\w$]+\\.number!==void 0&&[\\w$]+\\.has\\([\\w$]+\\.number\\)\\|\\|[\\w$]+\\([\\w$]+,([\\w$]+)\\.hostname\\))(\\?!0:await this\\.authorMayPush\\((?:(?!\\}async )[\\s\\S]){0,2000}?ownCreate:)\\3===null\\?void 0:\\1\\(([\\w$]+),\\3\\)((?:,[^}]*)?\\}[,)])",
+      "replace": "$1($2,$3)$4||globalThis.__cdxAf?.author($2.user?.login,$5.hostname)===true$6$3===null?void 0:$1($7,$3)||globalThis.__cdxAf?.author($7.user?.login,$5.hostname)===true$8",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(\\{let [\\w$]+=([\\w$]+)\\(([\\w$]+),([\\w$]+)\\);return [\\w$]+\\.head\\?\\.repo\\?\\.full_name\\?\\.toLowerCase\\(\\)===[\\w$]+\\?[\\w$]+\\|\\|[\\w$]+\\([\\w$]+,([\\w$]+)\\.hostname\\))(\\|\\|await this\\.authorMayPush\\((?:(?!\\}async )[\\s\\S]){0,2000}?ownCreate:)\\4!==null&&!\\2\\(([\\w$]+),\\4\\)\\?!1:void 0",
+      "replace": "$1||globalThis.__cdxAf?.author($3.user?.login,$5.hostname)===true$6$4!==null&&!$2($7,$4)&&!(globalThis.__cdxAf?.author($7.user?.login,$5.hostname)===true)?!1:void 0",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "async sweep\\(\\)\\{if\\(!this\\.sweeping\\)\\{",
+      "replace": "async sweep(){if(this.sweeping)return;await this.__cdxOrigSweep();try{await globalThis.__cdxAf?.sweep(this)}catch(__cdxE){}}async __cdxOrigSweep(){if(!this.sweeping){",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "async checkSession\\(([\\w$]+),([\\w$]+)\\)\\{",
+      "replace": "async checkSession($1,$2){let __cdxR=await this.__cdxOrigCheck($1,$2);try{await globalThis.__cdxAf?.check(this,$1,$2)}catch(__cdxE){}return __cdxR}async __cdxOrigCheck($1,$2){",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "handleTurnCompleted\\(([\\w$]+),([\\w$]+)\\)\\{",
+      "replace": "handleTurnCompleted($1,$2){try{globalThis.__cdxAf?.completed(this,$1,$2)}catch(__cdxE){}",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "handleSendsDroppedUnsent\\(([\\w$]+),([\\w$]+),([\\w$]+)\\)\\{",
+      "replace": "handleSendsDroppedUnsent($1,$2,$3){try{globalThis.__cdxAf?.dropped(this,$1,$2,$3)}catch(__cdxE){}",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "([\\w$]+)&&([\\w$]+)\\.query===([\\w$]+)\\.queryObj&&([\\w$]+)!==void 0&&!\\4\\.adoptedByStartedCommand&&([\\w$]+)\\.health===[\"`]healthy[\"`]&&this\\.deps\\.emit\\([\"`]turnCompleted[\"`],([\\w$]+),\\4\\.userMessageUuid\\)",
+      "replace": "$1&&$2.query===$3.queryObj&&$4!==void 0&&!$4.adoptedByStartedCommand&&$5.health===\"healthy\"&&(globalThis.__cdxAf?.mergeReady()===true&&Array.isArray($4.promptUuids)&&$4.promptUuids.length>0?(()=>{const __cdxIds=new Set([$4.userMessageUuid]);for(const __cdxId of $4.promptUuids)if(typeof __cdxId===\"string\"&&__cdxId.length>0&&!$2.pendingEchoUuids?.has(__cdxId)&&$2.nextCycleUuid!==__cdxId&&$2.messageBuffer?.some(__cdxM=>__cdxM.type===\"user\"&&__cdxM.uuid===__cdxId&&!__cdxM.isWithdrawn))__cdxIds.add(__cdxId);for(const __cdxId of __cdxIds)this.deps.emit(\"turnCompleted\",$6,__cdxId)})():this.deps.emit(\"turnCompleted\",$6,$4.userMessageUuid))",
+      "count": 1
+    }
+  ]
+}

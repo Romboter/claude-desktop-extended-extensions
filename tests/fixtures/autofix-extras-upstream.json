@@ -1,0 +1,15 @@
+{
+  "note": "Stand-in written for this test. Not application code.",
+  "units": {
+    "guard": "function gd(pr,n,q,repo,x,y){if(!pr?.success)return\"unreadable\";if(me.login===null)return me.failed?\"unreadable\":\"no_login\";if(!mine({user:{login:data.author}},me.login))return\"not_author\";return\"ok\"}",
+    "model": "async enableAutoFixForModel(t,n,r,host){let pr=await this.read(t,n,r),me=await this.me(host);if(!mine({user:{login:pr.author}},me.login))return\"not_author\";return\"on\"}",
+    "byNum": "async byNumber(t,pr){return{ownCreate:await this.getGhLogin(t).then((v=>v===null?void 0:mine(pr,v)))}}",
+    "branch": "async byBranch(list,repo,me,other){return list.map(async p=>({pr:p,mine:mine(p,me)||p.number!==void 0&&seen.has(p.number)||trusted(p,repo.hostname)?!0:await this.authorMayPush(p,repo),ownCreate:me===null?void 0:mine(other,me)}))}",
+    "sha": "async bySha(pr,me,repo,full,other){let own=mine(pr,me);return pr.head?.repo?.full_name?.toLowerCase()===full?own||trusted(pr,repo.hostname)||await this.authorMayPush(pr,repo):{ownCreate:me!==null&&!mine(other,me)?!1:void 0}}",
+    "sweep": "async sweep(){if(!this.sweeping){this.sweeping=!0;this.sweeping=!1}}",
+    "check": "async checkSession(t,n){let{sessionId:i}=t;return[i,n]}",
+    "completed": "handleTurnCompleted(t,n){try{let e=this.unconfirmedWakes.get(t);e&&n()}catch(e){}}",
+    "dropped": "handleSendsDroppedUnsent(t,n,r){try{this.drop(t,n,r)}catch(e){}}",
+    "emit": "s&&r.query===e.queryObj&&o!==void 0&&!o.adoptedByStartedCommand&&g.health===\"healthy\"&&this.deps.emit(\"turnCompleted\",i,o.userMessageUuid)"
+  }
+}
