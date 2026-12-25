@@ -1,0 +1,26 @@
+{
+  "name": "github-alerts",
+  "version": "0.0.1",
+  "page": "page.js",
+  "css": "page.css",
+  "probe": "typeof window.__cdbGhAlerts + \" v\" + (window.__cdbGhAlerts && window.__cdbGhAlerts.version)",
+  "options": {
+    "icons": false
+  },
+  "author": "Romboter",
+  "description": "Renders GitHub-style [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] and [!CAUTION] quotes in chats as colored callouts.",
+  "live": true,
+  "settings": [
+    {
+      "key": "icons",
+      "type": "switch",
+      "label": "Show icons",
+      "help": "Draw an icon next to each callout label.",
+      "default": false
+    }
+  ],
+  "tags": [
+    "Appearance",
+    "Chat"
+  ]
+}
