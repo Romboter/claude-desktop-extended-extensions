@@ -1,6 +1,6 @@
 "use strict";
 // node --test tests/transcript-limits.test.js Applies each manifest patch the way loader/source.js does (global regex, String.replace) to
-// excerpts captured from pristine upstream 19.39.161.1 (tests/fixtures/transcript-limits), and, when a full pristine
+// hand-written stand-ins (tests/fixtures/transcript-limits), and, when a full pristine
 // build is on disk (CDX_UPSTREAM_BUILD or samples/cde-pc/pristine/.vite/build), to the whole bundle.
 const test = require("node:test");
 const assert = require("node:assert");

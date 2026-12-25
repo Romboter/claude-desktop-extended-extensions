@@ -1,7 +1,7 @@
 "use strict";
 // Run: node tests/models.test.js   (no framework; throws on failure)
-// custom-models and allow-non-anthropic-models: every patch/asset `find` matches exactly `count` times in captured
-// upstream windows (app 19.39161.4, tests/fixtures/models-upstream.json, regenerate with tests/capture-models.js),
+// custom-models and allow-non-anthropic-models: every patch/asset `find` matches exactly `count` times in hand-written
+// stand-ins (tests/fixtures/models-upstream.json),
 // the spliced result still compiles, and both extensions' main modules load and answer their hooks.
 const assert = require("assert");
 const fs = require("fs");

@@ -8,7 +8,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ext, "manifest.json"), "ut
 const sample = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "cache-warm-upstream.json"), "utf8"));
 const createCacheWarm = require(path.join(ext, "warm.js"));
 
-// --- patches: each find matches exactly `count` times in the captured upstream snippets, as the loader counts and splices
+// --- patches: each find matches exactly `count` times in the stand-in, as the loader counts and splices
 const rx = (p) => new RegExp(p.find, "g");
 const [A, B] = manifest.patches;
 const a = sample.register, b = sample.cycle;

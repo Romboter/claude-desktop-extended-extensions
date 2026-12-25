@@ -9,7 +9,7 @@ const sample = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "file
 const rx = (p) => new RegExp(p.find, "g");
 const [site, head] = manifest.patches;
 
-// --- patches: each find matches exactly `count` times in the captured upstream worker (19.39161.4)
+// --- patches: each find matches exactly `count` times in the stand-in
 const text = sample.head + "...;" + sample.search;
 assert.strictEqual((text.match(rx(site)) || []).length, site.count);
 assert.strictEqual((text.match(rx(head)) || []).length, head.count);

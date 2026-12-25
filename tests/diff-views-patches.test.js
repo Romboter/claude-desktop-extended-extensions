@@ -1,6 +1,6 @@
 "use strict";
 // Run: node tests/diff-views-patches.test.js   (no framework; throws on failure)
-// Every manifest patch must match its captured upstream snippet exactly `count` times, the spliced
+// Every manifest patch must match its stand-in exactly `count` times, the spliced
 // text must still compile, and the splices must call the hooks main.js defines with the right shape.
 const assert = require("assert");
 const fs = require("fs");

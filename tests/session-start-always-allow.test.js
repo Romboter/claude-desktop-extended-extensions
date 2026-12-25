@@ -10,7 +10,7 @@ const { names, matcher, MATCHER } = require(path.join(ext, "resolve.js"));
 const { inScope, projectKey } = require(path.join(ext, "dialog.js"));
 const AsyncFn = Object.getPrototypeOf(async function () {}).constructor;
 
-// --- patches: each find matches exactly `count` times in the captured upstream, as the loader counts and splices
+// --- patches: each find matches exactly `count` times in the stand-in, as the loader counts and splices
 const rx = (p) => new RegExp(p.find, "g");
 const [SINK, WIRE] = manifest.patches;
 assert.strictEqual((fx.sink.match(rx(SINK)) || []).length, SINK.count);

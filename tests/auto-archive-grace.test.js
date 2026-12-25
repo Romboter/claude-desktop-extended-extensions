@@ -1,6 +1,6 @@
 "use strict";
 // Run: node tests/auto-archive-grace.test.js   (no framework; throws on failure)
-// Fixture: upstream's index chunk holding AutoArchiveEngine, captured from the pristine 19.39161.4 app
+// Fixture: a hand-written stand-in shaped like the anchors the patches splice around
 const bundled = require("../scripts/bundle").read;
 const assert = require("assert");
 const fs = require("fs");

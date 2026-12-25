@@ -8,7 +8,7 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ext, "manifest.json"), "ut
 const { site } = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "code-session-instructions-upstream.json"), "utf8"));
 const main = require(path.join(ext, "main.js"));
 
-// --- patch: find matches exactly `count` times in the captured upstream (19.39161.4), as the loader counts and splices
+// --- patch: find matches exactly `count` times in the stand-in, as the loader counts and splices
 const [P] = manifest.patches;
 const rx = new RegExp(P.find, "g");
 assert.strictEqual((site.match(rx) || []).length, P.count);

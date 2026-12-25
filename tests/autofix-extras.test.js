@@ -6,7 +6,7 @@ const path = require("path");
 const vm = require("vm");
 const ext = path.join(__dirname, "..", "extensions", "autofix-extras");
 const manifest = JSON.parse(fs.readFileSync(path.join(ext, "manifest.json"), "utf8"));
-const { units } = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "autofix-extras-upstream.json"), "utf8")); // app 19.39161.4
+const { units } = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "autofix-extras-upstream.json"), "utf8"));
 const rx = (p) => new RegExp(p.find, "g");
 const P = manifest.patches;
 assert.strictEqual(P.length, 10);

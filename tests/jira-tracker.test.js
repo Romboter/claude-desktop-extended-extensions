@@ -16,7 +16,7 @@ assert(/^## 0\.1\.0$/m.test(fs.readFileSync(path.join(ext, "CHANGELOG.md"), "utf
 for (const f of [manifest.main, manifest.page, manifest.css]) assert(fs.existsSync(path.join(ext, f)), f);
 assert(!/token|secret/i.test(JSON.stringify(manifest.options)), "no credentials in options");
 
-// --- patches: each find matches exactly `count` times in its captured upstream snippet and not in the others
+// --- patches: each find matches exactly `count` times in its stand-in and not in the others
 const [B, C, D] = manifest.patches;
 const rx = (p) => new RegExp(p.find, "g");
 const snippets = [sample.sessions, sample.attach, sample.navigation];

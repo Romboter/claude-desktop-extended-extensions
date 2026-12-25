@@ -15,7 +15,7 @@ const [H, S] = manifest.patches;
 assert.strictEqual(manifest.patches.length, 2);
 assert.strictEqual(H.replace, "$&\n/*__CDX_NRI__*/\n" + worker, "manifest helper equals worker.js");
 assert(!worker.includes("$"), "helper must not contain $ (replace-string syntax)");
-// each find matches exactly `count` times in the captured upstream (app 19.39161.4)
+// each find matches exactly `count` times in the stand-in
 assert.strictEqual((sample.head.match(rx(H)) || []).length, H.count);
 assert.strictEqual((sample.stage.match(rx(S)) || []).length, S.count);
 const head2 = sample.head.replace(rx(H), H.replace);
