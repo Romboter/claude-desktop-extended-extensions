@@ -1,0 +1,4 @@
+{
+  "note": "Stand-in written for this test. Not application code.",
+  "site": "Z.systemPrompt=custom?{type:\"custom\",prompt:custom+extra.append,snapshot:!1}:{type:\"preset\",preset:\"claude_code\",append:extra.append||void 0,snapshot:at},Pr.yt(Z);"
+}
