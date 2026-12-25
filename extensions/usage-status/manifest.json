@@ -1,0 +1,23 @@
+{
+  "name": "usage-status",
+  "version": "0.1.0",
+  "description": "Plan usage with pace in the sidebar and Claude's usage popover, a state badge on each session, the open session's context, and per-session colors.",
+  "author": "Romboter",
+  "tags": ["Sidebar", "Cost"],
+  "page": "page.js",
+  "css": "page.css",
+  "live": true,
+  "probe": "typeof window.__cdxUsageStatusTeardown",
+  "options": {
+    "pinned": true
+  },
+  "settings": [
+    {
+      "key": "pinned",
+      "type": "switch",
+      "label": "Show in sidebar",
+      "help": "Show Usage in the sidebar. When off, it is offered in the More menu instead.",
+      "default": true
+    }
+  ]
+}
