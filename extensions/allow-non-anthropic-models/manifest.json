@@ -1,5 +1,6 @@
 {
   "name": "allow-non-anthropic-models",
+  "title": "Non-Anthropic gateway models",
   "version": "0.2.0",
   "author": "Romboter",
   "description": "Third-party inference mode: use your gateway's DeepSeek, Qwen, GLM and other models.",

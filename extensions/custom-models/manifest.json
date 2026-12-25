@@ -1,5 +1,6 @@
 {
   "name": "custom-models",
+  "title": "Custom models",
   "version": "0.1.3",
   "author": "Romboter",
   "description": "Windows/Linux: use DeepSeek and similar models in local Code sessions, with your key.",

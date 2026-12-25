@@ -1,5 +1,6 @@
 {
   "name": "usage-status",
+  "title": "Usage status",
   "version": "0.1.1",
   "description": "Track plan usage and session status in the sidebar, and color-code sessions.",
   "author": "Romboter",

@@ -1,5 +1,6 @@
 {
   "name": "autofix-extras",
+  "title": "Auto-fix extras",
   "version": "0.1.1",
   "author": "Romboter",
   "description": "Extend Auto-fix: trust more PR authors and get told about merge-ready PRs.",

@@ -1,5 +1,6 @@
 {
   "name": "files-activity",
+  "title": "Files activity",
   "version": "0.1.2",
   "description": "See in the Files tab which files Claude is reading and editing.",
   "author": "Romboter",

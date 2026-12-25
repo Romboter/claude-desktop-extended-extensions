@@ -68,7 +68,7 @@ function build(base) {
     const file = `${m.name}-${m.version}.zip`;
     fs.writeFileSync(path.join(dist, file), bytes);
     entries.push({
-      name: m.name, version: m.version, description: m.description || "", author: m.author || "", tags: m.tags || [],
+      name: m.name, title: m.title, version: m.version, description: m.description || "", author: m.author || "", tags: m.tags || [],
       changelog, url: `${base}/${file}`, sha256: crypto.createHash("sha256").update(bytes).digest("hex"),
     });
   }

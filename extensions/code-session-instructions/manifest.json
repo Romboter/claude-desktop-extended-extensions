@@ -1,5 +1,6 @@
 {
   "name": "code-session-instructions",
+  "title": "Session instructions",
   "version": "0.1.0",
   "author": "Romboter",
   "description": "Add your own instructions to every new Code session.",

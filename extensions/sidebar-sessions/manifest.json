@@ -1,5 +1,6 @@
 {
   "name": "sidebar-sessions",
+  "title": "Sessions in sidebar",
   "version": "0.1.1",
   "description": "Open all your sessions, active and archived, from the sidebar.",
   "author": "Romboter",

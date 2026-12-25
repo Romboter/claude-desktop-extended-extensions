@@ -1,5 +1,6 @@
 {
   "name": "diff-views",
+  "title": "Diff views",
   "version": "0.2.6",
   "main": "main.js",
   "page": "page.js",

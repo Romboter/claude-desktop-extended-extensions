@@ -1,5 +1,6 @@
 {
   "name": "system-info",
+  "title": "System info",
   "version": "0.1.2",
   "main": "main.js",
   "page": "page.js",

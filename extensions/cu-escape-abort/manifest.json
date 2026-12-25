@@ -1,5 +1,6 @@
 {
   "name": "cu-escape-abort",
+  "title": "Escape stops Computer Use",
   "version": "0.1.0",
   "author": "Romboter",
   "description": "Linux: press Escape to stop Claude while it controls your desktop.",

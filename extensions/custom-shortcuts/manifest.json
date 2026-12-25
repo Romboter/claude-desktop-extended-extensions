@@ -1,5 +1,6 @@
 {
   "name": "custom-shortcuts",
+  "title": "Custom shortcuts",
   "version": "0.1.2",
   "main": "main.js",
   "page": "page.js",

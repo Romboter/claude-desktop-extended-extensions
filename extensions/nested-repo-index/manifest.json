@@ -1,5 +1,6 @@
 {
   "name": "nested-repo-index",
+  "title": "Nested repo search",
   "version": "0.1.1",
   "author": "Romboter",
   "description": "Search files in git clones kept inside ignored folders, such as repos/.",

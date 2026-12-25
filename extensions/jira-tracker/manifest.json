@@ -1,5 +1,6 @@
 {
   "name": "jira-tracker",
+  "title": "Jira tickets",
   "version": "0.1.5",
   "author": "Romboter",
   "description": "Jira Cloud: browse your tickets and start a Code session from one.",

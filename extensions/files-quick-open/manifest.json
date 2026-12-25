@@ -1,5 +1,6 @@
 {
   "name": "files-quick-open",
+  "title": "Quick open",
   "version": "0.1.3",
   "author": "Romboter",
   "description": "Press Ctrl+P to open any file, as in VS Code.",

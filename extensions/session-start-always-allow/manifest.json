@@ -1,5 +1,6 @@
 {
   "name": "session-start-always-allow",
+  "title": "Always allow session starts",
   "version": "0.2.1",
   "author": "Romboter",
   "description": "Choose Allow always when Claude asks to start another session.",

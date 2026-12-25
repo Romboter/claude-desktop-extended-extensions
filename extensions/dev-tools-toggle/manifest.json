@@ -1,5 +1,6 @@
 {
   "name": "dev-tools-toggle",
+  "title": "Developer Tools",
   "version": "0.3.0",
   "author": "Romboter",
   "description": "Turn on Claude Desktop's Developer Tools (Ctrl+Alt+I).",
