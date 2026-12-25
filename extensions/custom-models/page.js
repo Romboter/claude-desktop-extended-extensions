@@ -112,6 +112,8 @@
         }, true);
       }
       card.appendChild(acts);
+      // a disabled button's tooltip is easy to miss: say the reason in the card too
+      if (noKey) card.appendChild(el("div", "cdx-desc", p.locked ? "No API key. Set it in claude-desktop-extra.jsonc." : "Paste an API key and save to test or fetch models."));
 
       card.appendChild(el("div", "cmx-sub", "Models"));
       if (!p.models.length) card.appendChild(el("div", "cdx-desc", "None yet. Add one below or use Fetch models."));
@@ -136,6 +138,7 @@
       root.appendChild(el("h2", "cdx-h2", "Providers"));
       if (!cfg.providers.length) root.appendChild(el("div", "cdx-desc", "No providers yet. Add one to list its models in the Code tab's model picker."));
       cfg.providers.forEach(function (p) { root.appendChild(providerCard(p)); });
+      root.appendChild(el("h2", "cdx-h2", "Add a provider"));
       var add = el("div", "cmx-add"), id = input("", "Name, e.g. deepseek"), nu = input("", "Base URL, https://\u2026"), b = el("button", "cdx-btn", "Add provider");
       id.setAttribute("aria-label", "New provider name (letters, digits, - and _)"); nu.setAttribute("aria-label", "New provider base URL");
       onEnter([id, nu], b);
@@ -155,7 +158,7 @@
   }
 
   var st = document.createElement("style");
-  st.textContent = ".cmx .cdx-desc{padding:0}.cmx .cdx-btn:disabled,.cmx .cdx-in:disabled{opacity:.45;cursor:default}.cmx .cdx-link{flex:none}.cmx-card{border:1px solid var(--cds-border,rgba(128,128,128,.3));border-radius:10px;padding:14px;margin:10px 0}.cmx-card h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:14px;font-weight:600;overflow-wrap:anywhere}.cmx-f{display:flex;flex-direction:column;gap:4px;margin:8px 0}.cmx-f span,.cmx-sub{font-size:12px;opacity:.7}.cmx-sub{margin:12px 0 4px}.cmx-acts,.cmx-add{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.cmx-add .cdx-in{flex:1}.cmx-model{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0;overflow-wrap:anywhere}.cmx-chk{display:block;margin:6px 0}";
+  st.textContent = ".cmx .cdx-desc{padding:0}.cmx-acts .cdx-danger{margin-left:auto}.cmx .cdx-danger,.cmx .cdx-err{color:var(--cds-text-danger,#d33)}.cmx .cdx-err{margin-bottom:8px}.cmx>.cdx-btn{margin:8px 0}.cmx .cdx-btn:disabled,.cmx .cdx-in:disabled{opacity:.45;cursor:default}.cmx .cdx-link{flex:none}.cmx-card{border:1px solid var(--cds-border,rgba(128,128,128,.3));border-radius:10px;padding:14px;margin:10px 0}.cmx-card h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:14px;font-weight:600;overflow-wrap:anywhere}.cmx-f{display:flex;flex-direction:column;gap:4px;margin:8px 0}.cmx-f span,.cmx-sub{font-size:12px;opacity:.7}.cmx-sub{margin:12px 0 4px}.cmx-acts,.cmx-add{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.cmx-add .cdx-in{flex:1}.cmx-model{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0;overflow-wrap:anywhere}.cmx-chk{display:block;margin:6px 0}";
   document.head.appendChild(st);
   (window.__cdxSettingsPages = window.__cdxSettingsPages || {})[EXT] = render;
   window.dispatchEvent(new Event("cdx-settings-pages"));

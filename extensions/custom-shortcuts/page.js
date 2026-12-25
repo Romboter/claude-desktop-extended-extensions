@@ -118,7 +118,7 @@ import { fiberOf } from "../../shared/react-fiber.js";
       toastEl.style.opacity = "1";
       toastTimer = setTimeout(function () {
         if (toastEl) toastEl.style.opacity = "0";
-      }, 2400);
+      }, 4000);
     } catch (e) {}
   }
 

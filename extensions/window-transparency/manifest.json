@@ -1,6 +1,6 @@
 {
   "name": "window-transparency",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Romboter",
   "description": "See-through main window: the page surfaces fade so the desktop shows behind Claude. Needs a restart.",
   "tags": ["Appearance", "Window"],
@@ -13,7 +13,7 @@
       "key": "level",
       "type": "number",
       "label": "Transparency",
-      "help": "0 is solid, 0.9 is the most see-through. Restart to apply. Needs a frameless window, so it does nothing with the native titlebar.",
+      "help": "0 is solid, 0.9 is the most see-through. High values make text harder to read. Restart to apply. Needs a frameless window, so it does nothing with the native titlebar.",
       "default": 0.2,
       "min": 0,
       "max": 0.9

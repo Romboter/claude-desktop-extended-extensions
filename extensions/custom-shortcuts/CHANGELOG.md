@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.1.2
-The scope choices read "Only in Claude" and "In any app", and the settings no longer suggest the same example key for every action.
+Notices stay up long enough to read. The scope choices read "Only in Claude" and "In any app", and the settings no longer suggest the same example key for every action.
 
 ## 0.1.1
 Record a key binding by pressing it instead of typing it. Voice mode finds the app's renamed voice button and is no longer limited to Chat.

@@ -339,6 +339,7 @@ import { reportHealth } from "../../shared/health.js";
       r.cores.appendChild(t);
     }
     r.cores.setAttribute("aria-label", "Use per thread: " + per.join("%, ") + "%");
+    r.cores.title = r.cores.getAttribute("aria-label");
     per.forEach(function (p, i) {
       var f = r.cores.children[i].firstChild;
       f.style.height = Math.max(p, 5) + "%";
