@@ -2,7 +2,7 @@
   "name": "window-controls",
   "version": "0.1.1",
   "author": "Romboter",
-  "description": "Use your system's title bar, or hide the window's minimize, maximize and close buttons.",
+  "description": "Use your system's title bar, or hide the window buttons.",
   "tags": ["Appearance", "Window"],
   "main": "main.js",
   "page": "page.js",

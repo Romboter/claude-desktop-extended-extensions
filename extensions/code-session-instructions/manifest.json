@@ -2,7 +2,7 @@
   "name": "code-session-instructions",
   "version": "0.1.0",
   "author": "Romboter",
-  "description": "Add your own instructions to every new Code session, like --append-system-prompt in the CLI.",
+  "description": "Add your own instructions to every new Code session.",
   "tags": ["Code", "Prompt"],
   "main": "main.js",
   "probe": "typeof globalThis.__cdxCsi",

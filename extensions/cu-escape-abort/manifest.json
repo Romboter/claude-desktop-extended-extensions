@@ -2,7 +2,7 @@
   "name": "cu-escape-abort",
   "version": "0.1.0",
   "author": "Romboter",
-  "description": "Press Escape to stop Claude while it controls your desktop. Linux only: X11, sway, Hyprland and KDE Wayland.",
+  "description": "Linux: press Escape to stop Claude while it controls your desktop.",
   "tags": ["Computer Use", "Linux"],
   "main": "main.js",
   "probe": "typeof globalThis.__cdxCuEsc",

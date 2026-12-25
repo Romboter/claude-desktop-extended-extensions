@@ -2,7 +2,7 @@
   "name": "jira-tracker",
   "version": "0.1.5",
   "author": "Romboter",
-  "description": "See your Jira tickets as a list or board inside the app, change their status, and start a Code session on any ticket. Jira Cloud only.",
+  "description": "Jira Cloud: browse your tickets and start a Code session from one.",
   "tags": [
     "Code",
     "Integrations"
