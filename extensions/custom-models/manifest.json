@@ -1,0 +1,129 @@
+{
+  "name": "custom-models",
+  "version": "0.1.2",
+  "author": "Romboter",
+  "description": "Lists models from an Anthropic-compatible endpoint (DeepSeek's /anthropic API and similar) in the Code tab's model picker next to Claude's own, and routes those sessions to the provider with its key through a local forwarder. Additive: your login and every Claude model stay as they are. Local Code sessions only. Providers and keys are set on this extension's page, or in claude-desktop-extra.jsonc in the profile folder (see example.jsonc); the provider editor is on this extension's page in Extensions.",
+  "tags": [
+    "Code",
+    "Models"
+  ],
+  "main": "main.js",
+  "page": "page.js",
+  "probe": "typeof globalThis.__cdxCustomModels",
+  "patches": [
+    {
+      "target": "index.chunk-*.js",
+      "find": "(async function [\\w$]+\\([\\w$]+,([\\w$]+),([\\w$]+),([\\w$]+)(?:,[\\w$]+(?:=[^,(){}]+)?)*\\)\\{let (?:[\\w$]+(?:=[!\\w$.?]+)?,)*[\\w$]+=await [\\w$]+(?:\\.[\\w$]+)?\\()\\3\\.sessionEnv([,)])(?=[\\s\\S]{0,12000}?[\\w$]+\\.CLAUDE_CODE_HOST_SESSION_ID=\\2[,;)])",
+      "replace": "$1{...$3.sessionEnv,...((globalThis.__cdxCustomModels&&await globalThis.__cdxCustomModels.cliEnv($3.sessionEnv,$2,$4))||{})}$5",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "buildSessionEnv\\(\\.\\.\\.([\\w$]+)\\)\\{return [\\w$]+\\(\\(\\(\\)=>\\(\\{[^{}]*\\}\\)\\),\\.\\.\\.\\1\\)\\}",
+      "replace": "$&",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "this\\.deps\\.buildSessionEnv\\([\\w$]+,[\\w$]+,!0,",
+      "replace": "$&",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "[^.\\w$]this\\.buildSessionEnv\\([\\w$]+,[\\w$]+,!1,",
+      "replace": "$&",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "appendSystemPrompt:this\\.initConfig\\?\\.appendSystemPrompt(?=,)",
+      "replace": "appendSystemPrompt:((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.appendSystemPrompt)||function(x){return x})(this.initConfig?.appendSystemPrompt,this.transport)",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "agents:this\\.initConfig\\?\\.agents(?=,)",
+      "replace": "agents:((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.agents)||function(x){return x})(this.initConfig?.agents,this.transport)",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "\\{this\\.transport=[\\w$]+,this\\.isSingleUserTurn=",
+      "replace": "$&",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "updateEnv\\([\\w$]+\\)\\{this\\.options\\.env\\?Object\\.assign\\(this\\.options\\.env,",
+      "replace": "$&",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "async configureSSHSpawn\\(([\\w$]+)(?:,[\\w$]+)*\\)\\{",
+      "replace": "$&((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.remoteSpawn)||function(){})($1);",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(function [\\w$]+\\([\\w$]+,[\\w$]+\\)\\{let\\{isSingleUserTurn:[^{}]*\\}=[\\w$]+,([\\w$]+)=[\\w$]+\\([\\w$]+\\),\\{systemPrompt:[^{}]*\\}=\\2\\?\\?\\{\\},(?:(?!function )[\\s\\S]){0,20000}?[,; ])([\\w$]+)=([\\w$]+)\\?\\{\\.\\.\\.\\4\\}:\\{\\.\\.\\.process\\.env\\}(?=(?:,[\\w$]+=[^;{}]*)?;\\3\\.CLAUDE_CODE_ENTRYPOINT\\|\\|=\"sdk-ts\",\\3\\.CLAUDE_AGENT_SDK_VERSION\\|\\|=[\\s\\S]{0,8000}?[,{ ]env:\\3[,}])",
+      "replace": "$1$3=((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.spawnEnv)||function(x){return x})($4?{...$4}:{...process.env},$2)",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "async setModel\\(([\\w$]+)\\)\\{await this\\.request\\(\\{subtype:\"set_model\",model:\\1\\}\\)\\}",
+      "replace": "async setModel($1){((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.modelGuard)||function(){})($1,this.transport);await this.request({subtype:\"set_model\",model:$1})}",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(async buildStartSdkOptions\\(([\\w$]+)\\)\\{)(let\\{sessionId:[\\w$]+,options:([\\w$]+),existingSession:[\\w$]+,)(?=[\\s\\S]{0,30000}?[^\\w$]\\2\\.remoteControlSpawn[^\\w$])(?=[\\s\\S]{0,30000}?[^\\w$]\\2\\.heldFirstStart[^\\w$])(?=[\\s\\S]{0,30000}?[^\\w$]\\4\\.remoteControlDescendant[^\\w$])",
+      "replace": "$1((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.spawnStart)||function(){})($2);$3",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(?<=[;}])(async function ([\\w$]+)\\([\\w$]+,[\\w$]+,([\\w$]+),[\\w$]+\\)\\{let\\{sessionId:([\\w$]+)\\}=\\3;if\\(\\3\\.query&&\\([\\w$]+\\.[\\w$]+\\.info\\(`\\[CCD\\] Restarting session \\$\\{\\4\\}.s Claude Code)",
+      "replace": "globalThis.__cdxCmRestart=(...e)=>$2(...e);$1",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(?<=,)(this\\.sessionLifecycle=new [\\w$]+\\(\\{(?:\\.\\.\\.this\\.commonDeps,)?startSession:\\(\\.\\.\\.([\\w$]+)\\)=>this\\.startSession\\(\\.\\.\\.\\2\\),)",
+      "replace": "((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.sessionHost)||function(){})(this,(...e)=>globalThis.__cdxCmRestart(...e)),$1",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(async applyRemoteControlTransition\\(([\\w$]+),([\\w$]+),[\\w$]+,[\\w$]+=!1,[\\w$]+=\"none\"\\)\\{let\\{observedOn:[\\w$]+,autoOwnedOn:[\\w$]+\\}=[\\w$]+,(?:(?!function )[\\s\\S]){0,6000}?)let ([\\w$]+)=this\\.whyUnavailable\\(\\2,([\\w$]+),([\\w$]+)\\);if\\(\\4\\)return ([\\w$]+)&&this\\.deps\\.emitSyntheticAssistantMessage\\(\\2,\\4,",
+      "replace": "$1let __cdxRc=((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.rcGate)||function(){})(this,$2,$3,$5);if(__cdxRc&&typeof __cdxRc.then==\"function\")__cdxRc=await __cdxRc;if(__cdxRc&&__cdxRc.result)return __cdxRc.result;let $4=__cdxRc&&__cdxRc.text||this.whyUnavailable($2,$5,$6);if($4)return $7&&this.deps.emitSyntheticAssistantMessage($2,$4,",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "markIdleAndNotify\\(([\\w$]+)\\)\\{(let [\\w$]+=\\1\\.sessionId[,;])",
+      "replace": "markIdleAndNotify($1){((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.turnEnded)||function(){})($1,this);$2",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(?<=,)(([\\w$]+)\\.type!==\"result\"\\|\\|\\2\\.subtype!==\"success\"\\|\\|\\2\\.is_error\\|\\|\\2\\.parent_tool_use_id\\|\\|([\\w$]+)\\(\\2\\)\\|\\|([\\w$]+)\\.isRunning\\|\\|\\4\\.query!==([\\w$]+)\\|\\|this\\.deps\\.remoteControlLifecycle\\(\\)\\.raiseOwedLapseNotice\\(\\4\\))",
+      "replace": "$2.type===\"result\"&&!$2.parent_tool_use_id&&!$3($2)&&$4.query===$5&&((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.turnResult)||function(){})($4),$1",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "\\.raiseOwedLapseNotice\\(",
+      "replace": "$&",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(async handleRemoteControlCommand\\(([\\w$]+),([\\w$]+)\\)\\{)(if\\([\\w$]+\\.[\\w$]+\\(\\2\\.remoteControlSpawn\\)&&!\\3\\?\\.attach\\))",
+      "replace": "$1((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.rcCommand)||function(){})($2,$3);$4",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+// Add this to claude-desktop-extra.jsonc in the profile (user data) folder, restart, then reload the Code tab (Ctrl+R).
+// The key comes from an environment variable of the app, a file (apiKeyFile) or, least safe, "apiKey" inline.
+// "enabled": false in the same object switches the feature off without disabling the extension.
+{
+  "customModels": {
+    "providers": [
+      {
+        "id": "deepseek",
+        "baseUrl": "https://api.deepseek.com/anthropic",
+        "apiKeyEnv": "DEEPSEEK_API_KEY",
+        "models": [{ "id": "deepseek-chat" }]
+      }
+    ]
+  }
+}
