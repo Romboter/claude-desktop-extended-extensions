@@ -1,0 +1,23 @@
+{
+  "name": "sidebar-sessions",
+  "version": "0.1.1",
+  "description": "Adds a Sessions row after Search in the sidebar that opens the full sessions list (Active and Archived tabs).",
+  "author": "Romboter",
+  "page": "page.js",
+  "css": "page.css",
+  "live": true,
+  "probe": "typeof window.__cdbSidebarSessions + \" v\" + (window.__cdbSidebarSessions && window.__cdbSidebarSessions.version)",
+  "options": {
+    "pinned": true
+  },
+  "settings": [
+    {
+      "key": "pinned",
+      "type": "switch",
+      "label": "Show in sidebar",
+      "help": "Show the row in the sidebar. When off, Sessions is offered in the More menu instead.",
+      "default": true
+    }
+  ],
+  "tags": ["Sidebar", "Code"]
+}
