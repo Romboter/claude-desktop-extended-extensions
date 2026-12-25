@@ -1,7 +1,7 @@
 {
   "name": "custom-shortcuts",
   "title": "Custom shortcuts",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "main": "main.js",
   "page": "page.js",
   "probe": "typeof window.__cdxCustomShortcuts + \" \" + JSON.stringify(window.__cdxCustomShortcuts && window.__cdxCustomShortcuts.state())",
@@ -18,6 +18,7 @@
     },
     {
       "key": "voiceModeScope",
+      "with": "voiceMode",
       "type": "choice",
       "label": "Voice mode in current chat: scope",
       "help": "Where the shortcut works.",
@@ -36,6 +37,7 @@
     },
     {
       "key": "newVoiceChatScope",
+      "with": "newVoiceChat",
       "type": "choice",
       "label": "New voice chat: scope",
       "help": "Where the shortcut works.",
@@ -54,6 +56,7 @@
     },
     {
       "key": "readAloudScope",
+      "with": "readAloud",
       "type": "choice",
       "label": "Read aloud latest reply: scope",
       "help": "Where the shortcut works.",
@@ -72,6 +75,7 @@
     },
     {
       "key": "sendNowScope",
+      "with": "sendNow",
       "type": "choice",
       "label": "Send queued message now: scope",
       "help": "Where the shortcut works.",

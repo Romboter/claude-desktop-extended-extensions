@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3
+Each shortcut and where it works share one row.
+
 ## 0.1.2
 Notices stay up long enough to read. The scope choices read "Only in Claude" and "In any app", and the settings no longer suggest the same example key for every action.
 
