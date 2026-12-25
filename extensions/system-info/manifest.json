@@ -1,0 +1,26 @@
+{
+  "name": "system-info",
+  "version": "0.1.1",
+  "main": "main.js",
+  "page": "page.js",
+  "probe": "typeof window.__cdxSystemInfo",
+  "author": "Romboter",
+  "description": "Adds a System section to the Code session side panel: CPU, memory and disk use as bars, with per-thread use, load, CPU temperature and swap under Show more.",
+  "settings": [
+    {
+      "key": "unit",
+      "type": "choice",
+      "label": "Temperature unit",
+      "help": "Unit for the CPU temperature (shown under Show more when the machine has a readable sensor).",
+      "choices": [
+        "F",
+        "C"
+      ],
+      "default": "F"
+    }
+  ],
+  "tags": [
+    "Code",
+    "System"
+  ]
+}
