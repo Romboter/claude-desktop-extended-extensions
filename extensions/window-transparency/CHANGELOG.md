@@ -1,0 +1,4 @@
+# Changelog
+
+## 0.1.0
+Ported from claude-desktop-extra: the main window is created transparent and the app surfaces fade by the chosen level, keeping the active theme's colours. Menus, dialogs and cards stay solid. Applies after a restart. Not ported: transparent pop-out windows (needs a source patch) and the live slider (the level is read at start).
