@@ -2,7 +2,7 @@
   "name": "dev-tools-toggle",
   "version": "0.3.0",
   "author": "Romboter",
-  "description": "Turns on Claude Desktop's own Developer Tools (the Developer menu and Ctrl+Alt+I) while this extension is enabled. Restart after enabling or disabling. A workspace with developer mode disabled still gets none.",
+  "description": "Open Claude Desktop's Developer Tools with Ctrl+Alt+I or the Developer menu. Not for workspaces that disable developer mode.",
   "tags": [
     "Developer"
   ],

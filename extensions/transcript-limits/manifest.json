@@ -1,7 +1,7 @@
 {
   "name": "transcript-limits",
   "version": "0.1.0",
-  "description": "Loads large Code sessions in full: raises the transcript load limits behind \"This session is too large to load in full\". Needs a restart.",
+  "description": "Open very large Code sessions in full, past the \"too large to load\" limit. Uses more memory.",
   "author": "Romboter",
   "tags": [
     "Code",

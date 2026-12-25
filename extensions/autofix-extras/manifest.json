@@ -2,7 +2,7 @@
   "name": "autofix-extras",
   "version": "0.1.1",
   "author": "Romboter",
-  "description": "Auto-fix extras: arm Auto-fix for PRs by authors you list, wake a session when its PR is ready to merge, and forward comments left on a merged PR.",
+  "description": "Get more from Auto-fix: trust extra PR authors, and optionally wake a session when its PR is ready to merge or gets comments after merging.",
   "tags": [
     "Code",
     "Auto-fix"

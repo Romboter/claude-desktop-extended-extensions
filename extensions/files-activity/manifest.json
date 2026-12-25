@@ -1,7 +1,7 @@
 {
   "name": "files-activity",
   "version": "0.1.2",
-  "description": "The Files tab follows what Claude reads and edits and shimmers the file's name (purple for a read, orange for an edit). Also draws git marks for repos nested inside the session folder.",
+  "description": "Watch what Claude is doing in the Files tab: it follows each file and highlights reads in purple and edits in orange. On Windows, adds git marks to nested repos.",
   "author": "Romboter",
   "tags": ["Files", "Code"],
   "page": "page.js",

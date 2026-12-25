@@ -1,7 +1,7 @@
 {
   "name": "sidebar-sessions",
   "version": "0.1.1",
-  "description": "Adds a Sessions row after Search in the sidebar that opens the full sessions list (Active and Archived tabs).",
+  "description": "Open all your sessions, active and archived, from a Sessions row in the sidebar.",
   "author": "Romboter",
   "page": "page.js",
   "css": "page.css",

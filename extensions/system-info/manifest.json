@@ -5,7 +5,7 @@
   "page": "page.js",
   "probe": "typeof window.__cdxSystemInfo",
   "author": "Romboter",
-  "description": "Adds a System section to the Code session side panel: CPU, memory and disk use as bars, with per-thread use, load, CPU temperature and swap under Show more.",
+  "description": "See your computer's CPU, memory and disk use beside a local Code session. On Linux, also CPU temperature and swap.",
   "settings": [
     {
       "key": "unit",

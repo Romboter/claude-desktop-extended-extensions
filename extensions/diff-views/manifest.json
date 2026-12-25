@@ -4,7 +4,7 @@
   "main": "main.js",
   "page": "page.js",
   "author": "Romboter",
-  "description": "Adds a scope dropdown to the Code tab diff panel next to the branch menu: Working tree, Branch changes (against the detected base branch) or Latest turn. Also corrects the base branch label. Needs a Code session started after the app starts, in the repo or in a folder above it.",
+  "description": "Choose what the Code tab's diff panel shows: working tree, everything on your branch, or the latest turn. Also corrects the base branch name.",
   "tags": [
     "Code",
     "Git"

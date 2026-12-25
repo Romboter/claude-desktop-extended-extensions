@@ -2,7 +2,7 @@
   "name": "cu-escape-abort",
   "version": "0.1.0",
   "author": "Romboter",
-  "description": "Linux only: pressing Escape stops Computer Use while Claude is driving the desktop, through the display server's own key binding (X11, Hyprland, sway, KDE Wayland).",
+  "description": "Press Escape to stop Claude while it controls your desktop. Linux only: X11, sway, Hyprland and KDE Wayland.",
   "tags": ["Computer Use", "Linux"],
   "main": "main.js",
   "probe": "typeof globalThis.__cdxCuEsc",

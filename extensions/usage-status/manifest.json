@@ -1,7 +1,7 @@
 {
   "name": "usage-status",
   "version": "0.1.1",
-  "description": "Plan usage with pace in the sidebar and Claude's usage popover, a state badge on each session, the open session's context, and per-session colors.",
+  "description": "Track your plan usage and pace in the sidebar, see each session's state and the open one's context, and color-code sessions.",
   "author": "Romboter",
   "tags": ["Sidebar", "Cost"],
   "page": "page.js",

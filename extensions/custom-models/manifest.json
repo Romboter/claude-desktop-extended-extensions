@@ -2,7 +2,7 @@
   "name": "custom-models",
   "version": "0.1.3",
   "author": "Romboter",
-  "description": "Lists models from an Anthropic-compatible endpoint (DeepSeek's /anthropic API and similar) in the Code tab's model picker next to Claude's own, and routes those sessions to the provider with its key through a local forwarder. Additive: your login and every Claude model stay as they are. Local Code sessions only. Providers and keys are set on this extension's page, or in claude-desktop-extra.jsonc in the profile folder (see example.jsonc); the provider editor is on this extension's page in Extensions.",
+  "description": "Pick DeepSeek and other Anthropic-compatible models in the Code tab, next to Claude, with your own API key. Local sessions only. Windows and Linux.",
   "tags": [
     "Code",
     "Models"

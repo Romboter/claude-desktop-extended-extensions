@@ -2,7 +2,7 @@
   "name": "allow-non-anthropic-models",
   "version": "0.2.0",
   "author": "Romboter",
-  "description": "Lets a third-party gateway's non-Anthropic models (DeepSeek, Qwen, GLM, Kimi...) through the 3P model-name checks instead of dropping them. Only matters in third-party inference (3P) mode. The main-process checks and the Configure Third-Party Inference window's own copy (ion-dist, which only loads in 3P mode) are both relaxed. Restart after switching.",
+  "description": "Use non-Anthropic models (DeepSeek, Qwen, GLM, Kimi and others) from your own gateway without the app dropping them. Third-party inference mode only.",
   "tags": [
     "3P",
     "Models"

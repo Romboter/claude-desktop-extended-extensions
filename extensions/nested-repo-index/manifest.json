@@ -2,7 +2,7 @@
   "name": "nested-repo-index",
   "version": "0.1.1",
   "author": "Romboter",
-  "description": "Lists files of git clones that sit in ignored folders of a repo root (for example repos/*) in the Files filter and the @ picker.",
+  "description": "Find files from git clones kept in ignored folders, such as repos/, in the Files filter and the @ picker.",
   "tags": [
     "Code",
     "Files"

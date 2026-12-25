@@ -1,7 +1,7 @@
 {
   "name": "panel-tabs",
   "version": "0.1.0",
-  "description": "Switches the Code tab's side panel to the Claude app's built-in tabbed mode: a tab row, a + menu and a launcher for an empty panel.",
+  "description": "Turn the Code tab's side panel into tabs, using the app's built-in tabbed mode.",
   "author": "Romboter",
   "page": "page.js",
   "live": true,

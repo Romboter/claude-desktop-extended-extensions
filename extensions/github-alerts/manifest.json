@@ -8,7 +8,7 @@
     "icons": false
   },
   "author": "Romboter",
-  "description": "Renders GitHub-style [!NOTE], [!TIP], [!IMPORTANT], [!WARNING] and [!CAUTION] quotes in chats as colored callouts.",
+  "description": "See GitHub-style notes, tips and warnings in chats as colored callouts.",
   "live": true,
   "settings": [
     {
