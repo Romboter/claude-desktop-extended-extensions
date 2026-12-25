@@ -1,0 +1,5 @@
+{
+  "note": "Stand-in written for this test. Not application code.",
+  "head": "\"use strict\";",
+  "stage": "class F{async stageGitListing(e,t,n,r,i,a=[],o=!1,s=null){let c=await Oo(t,r,i,o);return c}async loadForList(e){return e}}"
+}
