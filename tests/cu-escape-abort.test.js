@@ -14,6 +14,10 @@ const out = sample.replace(rx(A), A.replace).replace(rx(B), B.replace);
 assert(out.includes('function pAi(){if(globalThis.__cdxCuEsc?.arm(uAi,zx.currentHolder,pAi)===true){if(SI){u.globalShortcut.unregister("Escape");SI=!1;aAi=0}return}if(!SI){aAi=0;try{if(!u.globalShortcut.register("Escape",uAi))'), out);
 assert(out.includes('function mAi(){globalThis.__cdxCuEsc?.disarm();SI&&(u.globalShortcut.unregister("Escape")'), out);
 new Function("var zx,SI,aAi,CI,xI,u,R;" + out + ";return gAi"); // still parses
+// newer Linux builds add a Wayland check to the condition: matched, and kept
+const way = sample.replace("if(!SI){", "if(!(SI||X_())){");
+assert.strictEqual((way.match(rx(A)) || []).length, A.count);
+assert(way.replace(rx(A), A.replace).includes('return}if(!(SI||X_())){aAi=0;try{'));
 // the real chunk, when the scratch copy exists
 const real = (process.env.CDX_SAMPLES || "samples") + "/cw-sample";
 if (fs.existsSync(real)) {

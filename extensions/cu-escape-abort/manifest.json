@@ -1,7 +1,7 @@
 {
   "name": "cu-escape-abort",
   "title": "Escape stops Computer Use",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Romboter",
   "description": "Linux: press Escape to stop Claude while it controls your desktop.",
   "details": "Press Escape to stop Claude while it controls your desktop. Linux only: X11, sway, Hyprland and KDE Wayland.",
@@ -11,8 +11,8 @@
   "patches": [
     {
       "target": "index.chunk-*.js",
-      "find": "function ([\\w$]+)\\(\\)\\{if\\(!([\\w$]+)\\)\\{([\\w$]+)=0;try\\{if\\(!([\\w$]+)\\.globalShortcut\\.register\\(\"Escape\",([\\w$]+)\\)\\)(?=[^]{0,500}?function [\\w$]+\\(\\)\\{([\\w$]+)\\.currentHolder&&)",
-      "replace": "function $1(){if(globalThis.__cdxCuEsc?.arm($5,$6.currentHolder,$1)===true){if($2){$4.globalShortcut.unregister(\"Escape\");$2=!1;$3=0}return}if(!$2){$3=0;try{if(!$4.globalShortcut.register(\"Escape\",$5))",
+      "find": "function ([\\w$]+)\\(\\)\\{if\\((!\\(?([\\w$]+)(?:\\|\\|[\\w$]+\\(\\)\\))?)\\)\\{([\\w$]+)=0;try\\{if\\(!([\\w$]+)\\.globalShortcut\\.register\\(\"Escape\",([\\w$]+)\\)\\)(?=[^]{0,500}?function [\\w$]+\\(\\)\\{([\\w$]+)\\.currentHolder&&)",
+      "replace": "function $1(){if(globalThis.__cdxCuEsc?.arm($6,$7.currentHolder,$1)===true){if($3){$5.globalShortcut.unregister(\"Escape\");$3=!1;$4=0}return}if($2){$4=0;try{if(!$5.globalShortcut.register(\"Escape\",$6))",
       "count": 1
     },
     {
