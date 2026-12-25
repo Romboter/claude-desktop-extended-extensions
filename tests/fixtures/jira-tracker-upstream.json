@@ -1,0 +1,7 @@
+{
+  "note": "Stand-in written for this test. Not application code.",
+  "version": "19.39161.4",
+  "sessions": ";async function FZ(){let e=OVs.peek();if(e)return e;let t=kVs(\"LocalSessionManager\");t&&await t;let{claudeCodeSessionManager:n}=await bVs();return n}",
+  "attach": "function KRn(e){return GRn.add(e),()=>{GRn.delete(e)}}function qRn(e){for(let t of[...GRn])try{t(e)}catch(n){R.warn(\"[windowMount] native-view-attached listener failed\",n)}}",
+  "navigation": "Wu=So(Uu,\"Navigation\",Qu,{events:[[\"navigate\",V,B]]})"
+}

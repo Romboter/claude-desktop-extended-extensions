@@ -1,0 +1,46 @@
+{
+  "name": "jira-tracker",
+  "version": "0.1.4",
+  "author": "Romboter",
+  "description": "A Jira page over the Code tab: your tickets as a list or board, the ticket detail, status changes, and Send to agent, which starts a session on the ticket. Jira Cloud only.",
+  "tags": [
+    "Code",
+    "Integrations"
+  ],
+  "page": "page.js",
+  "css": "page.css",
+  "main": "main.js",
+  "probe": "typeof window.__cdbJiraWeb",
+  "options": {
+    "template": ""
+  },
+  "settings": [
+    {
+      "key": "template",
+      "type": "textarea",
+      "label": "Send to agent prompt",
+      "help": "Replaces the built-in prompt. Fields: {{key}} {{summary}} {{url}} {{type}} {{priority}} {{description}}. Empty keeps the built-in. Site, email and token are entered on the Jira page (Set up Jira).",
+      "default": ""
+    }
+  ],
+  "patches": [
+    {
+      "target": "index.chunk-*.js",
+      "find": "(?<=[};])async function ([\\w$]+)(?=\\(\\)\\{let [\\w$]+=[\\w$]+\\.peek\\(\\);if\\([\\w$]+\\)return [\\w$]+;let [\\w$]+=[\\w$]+\\(\"LocalSessionManager\"\\);[\\w$]+&&await [\\w$]+;let\\{claudeCodeSessionManager:)",
+      "replace": "globalThis.__cdxJiraSessions=$1;async function $1",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(function ([\\w$]+)\\(([\\w$]+)\\)\\{return ([\\w$]+)\\.add\\(\\3\\),\\(\\)=>\\{\\4\\.delete\\(\\3\\)\\}\\})(?=function [\\w$]+\\([\\w$]+\\)\\{for\\(let [\\w$]+ of\\[\\.\\.\\.\\4\\]\\)try\\{[\\w$]+\\([\\w$]+\\)\\}catch\\([\\w$]+\\)\\{[\\w$]+\\.warn\\(\"\\[windowMount\\] native-view-attached)",
+      "replace": "$1globalThis.__cdxJiraOnNativeViewAttached=$2;",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "([\\w$]+=)(?=[\\w$]+\\([\\w$]+,\"Navigation\",[\\w$]+,\\{events:\\[\\[\"navigate\",)",
+      "replace": "$1globalThis.__cdxJiraNavigation=",
+      "count": 1
+    }
+  ]
+}
