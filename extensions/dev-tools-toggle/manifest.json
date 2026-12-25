@@ -1,0 +1,17 @@
+{
+  "name": "dev-tools-toggle",
+  "version": "0.3.0",
+  "author": "Romboter",
+  "description": "Turns on Claude Desktop's own Developer Tools (the Developer menu and Ctrl+Alt+I) while this extension is enabled. Restart after enabling or disabling. A workspace with developer mode disabled still gets none.",
+  "tags": [
+    "Developer"
+  ],
+  "patches": [
+    {
+      "target": "index.chunk-*.js",
+      "count": 1,
+      "find": "(function [\\w$]+\\(\\)\\{)(let [\\w$]+=[\\w$]+\\(\\);try\\{[\\w$.]+\\.accessSync\\([\\w$]+,[\\w$.]+\\.constants\\.F_OK\\)\\}catch\\{return\\{\\}\\}(?=[\\s\\S]{0,500}?developer-settings-unreadable))",
+      "replace": "$1return/*cdx-devtools*/{allowDevTools:!0};$2"
+    }
+  ]
+}
