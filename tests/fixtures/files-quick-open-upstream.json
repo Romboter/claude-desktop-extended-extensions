@@ -1,0 +1,5 @@
+{
+  "note": "Stand-in written for this test. Not application code.",
+  "head": "\"use strict\";\n",
+  "search": "class W{search(e,t){let n=[],r=this.index();if(r)for(let{path:i,positions:a}of r.search(e,t)){let e=this.entry(i);e&&n.push({...e,positions:a})}return n}}"
+}

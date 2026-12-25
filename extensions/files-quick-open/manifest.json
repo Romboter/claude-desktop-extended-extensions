@@ -1,0 +1,26 @@
+{
+  "name": "files-quick-open",
+  "version": "0.1.2",
+  "author": "Romboter",
+  "description": "Ctrl+P on the Code tab opens a VS Code-style quick-open box for the Files panel, and the file search now treats spaces as separate words (\"user service\" finds user-service.spec.ts).",
+  "tags": [
+    "Code",
+    "Files"
+  ],
+  "page": "page.js",
+  "probe": "typeof window.__cdxQuickOpen",
+  "patches": [
+    {
+      "target": "file-index-worker/fileIndexWorker.js",
+      "find": "(search\\(([\\w$]+),([\\w$]+)\\)\\{let [\\w$]+=\\[\\],([\\w$]+)=this\\.[\\w$]+\\(\\);if\\(\\4\\)for\\(let\\{path:[\\w$]+,positions:[\\w$]+\\}of )\\4\\.search\\(\\2,\\3\\)\\)",
+      "replace": "$1__cdxQoSearch($4,$2,$3))",
+      "count": 1
+    },
+    {
+      "target": "file-index-worker/fileIndexWorker.js",
+      "find": "^\"use strict\";",
+      "replace": "\"use strict\";\nfunction __cdxQoSub(h,n){var f=0;for(var i=0;i<n.length;i++){var a=h.indexOf(n.charAt(i),f);if(a<0)return false;f=a+1}return true}\nfunction __cdxQoPiece(b,p){var s=/[A-Z]/.test(p)?b:b.toLowerCase(),a=s.indexOf(p);if(a===0)return 1000;if(a>0)return 700;if(__cdxQoSub(s,p))return 400;return 100}\nfunction __cdxQoScore(path,ps){var sl=path.lastIndexOf(\"/\"),b=sl>=0?path.slice(sl+1):path,s=0;for(var i=0;i<ps.length;i++)s+=__cdxQoPiece(b,ps[i]);s+=Math.max(0,64-b.length);for(var c=0;c<path.length;c++)if(path.charAt(c)===\"/\")s-=2;return s}\nfunction __cdxQoSearch(index,query,limit){\nvar raw=String(query==null?\"\":query),pieces=raw.split(/\\s+/).filter(function(p){return p.length>0});\nif(pieces.length===0)return index.search(\"\",limit);\nif(pieces.length===1)return index.search(pieces[0],limit);\nvar extra=[];if(pieces.length>4){extra=pieces.slice(4);pieces=pieces.slice(0,4)}\nif(typeof limit!==\"number\"||limit<=0)return [];\nvar total=Number.MAX_SAFE_INTEGER,first=index.search(pieces[0],total),acc=new Map();\nfor(var i=0;i<first.length;i++){var r=first[i];acc.set(r.path,{path:r.path,rank:i,positions:Array.prototype.slice.call(r.positions||[])})}\nfor(var k=1;k<pieces.length&&acc.size>0;k++){var hits=index.search(pieces[k],total),by=new Map();for(var j=0;j<hits.length;j++)by.set(hits[j].path,{rank:j,positions:hits[j].positions||[]});\nacc.forEach(function(en,p){var h=by.get(p);if(!h){acc.delete(p);return}en.rank+=h.rank;for(var q=0;q<h.positions.length;q++)en.positions.push(h.positions[q])})}\nif(extra.length>0)acc.forEach(function(en,p){for(var e=0;e<extra.length;e++){var pc=extra[e],hay=/[A-Z]/.test(pc)?p:p.toLowerCase();if(!__cdxQoSub(hay,pc)){acc.delete(p);return}}});\nvar merged=[],sp=extra.length?pieces.concat(extra):pieces;\nacc.forEach(function(en){en.qo=__cdxQoScore(en.path,sp);merged.push(en)});\nmerged.sort(function(a,b){return b.qo-a.qo||a.rank-b.rank||(a.path<b.path?-1:a.path>b.path?1:0)});\nvar out=merged.slice(0,limit),n=Math.max(out.length,1);\nreturn out.map(function(en,ix){var pos=en.positions.slice().sort(function(a,b){return a-b}),u=[];for(var x=0;x<pos.length;x++)if(x===0||pos[x]!==pos[x-1])u.push(pos[x]);return{path:en.path,score:ix/n,positions:u}})}\n",
+      "count": 1
+    }
+  ]
+}
