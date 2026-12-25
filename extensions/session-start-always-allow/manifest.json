@@ -3,7 +3,7 @@
   "title": "Always allow session starts",
   "version": "0.2.1",
   "author": "Romboter",
-  "description": "Choose Allow always when Claude asks to start another session.",
+  "description": "Stop approving the same request twice: when Claude asks to start another Code session, you can choose Allow always for that project and destination.",
   "tags": [
     "Code",
     "Permissions"

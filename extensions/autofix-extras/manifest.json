@@ -3,7 +3,7 @@
   "title": "Auto-fix extras",
   "version": "0.1.1",
   "author": "Romboter",
-  "description": "Extend Auto-fix: trust more PR authors and get told about merge-ready PRs.",
+  "description": "Get more from Auto-fix: trust extra PR authors, and optionally wake a session when its PR is ready to merge or gets comments after merging.",
   "tags": [
     "Code",
     "Auto-fix"

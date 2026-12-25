@@ -5,7 +5,7 @@
   "main": "main.js",
   "page": "page.js",
   "author": "Romboter",
-  "description": "Diff your working tree, your whole branch or just Claude's latest turn.",
+  "description": "Choose what the Code tab's diff panel shows: working tree, everything on your branch, or the latest turn. Also corrects the base branch name.",
   "tags": [
     "Code",
     "Git"

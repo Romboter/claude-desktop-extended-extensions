@@ -3,7 +3,7 @@
   "title": "Auto-archive delay",
   "version": "0.1.1",
   "author": "Romboter",
-  "description": "Delay auto-archive after a PR merges or closes, with a button to keep the session.",
+  "description": "Keep a session around after its PR merges or closes. You set the delay in minutes, see the time left, and can click Keep this session.",
   "tags": [
     "Code",
     "Sessions"

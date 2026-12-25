@@ -6,7 +6,7 @@
   "page": "page.js",
   "probe": "typeof window.__cdxSystemInfo",
   "author": "Romboter",
-  "description": "See CPU, memory and disk use beside your local Code session.",
+  "description": "See your computer's CPU, memory and disk use beside a local Code session. On Linux, also CPU temperature and swap.",
   "settings": [
     {
       "key": "unit",

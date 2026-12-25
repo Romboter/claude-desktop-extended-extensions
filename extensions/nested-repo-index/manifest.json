@@ -3,7 +3,7 @@
   "title": "Nested repo search",
   "version": "0.1.1",
   "author": "Romboter",
-  "description": "Search files in git clones kept inside ignored folders, such as repos/.",
+  "description": "Find files from git clones kept in ignored folders, such as repos/, in the Files filter and the @ picker.",
   "tags": [
     "Code",
     "Files"
