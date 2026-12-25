@@ -1,0 +1,71 @@
+{
+  "name": "auto-archive-grace",
+  "version": "0.1.0",
+  "author": "Romboter",
+  "description": "Delays the app's automatic archive of a session after its PR merges or closes, by a number of minutes you set. The Code page shows the time left and a Keep this session button. 0 minutes = the app's normal behavior. Works on claude.ai and, through the same page script, on the 3P app://localhost page; the 3P-only ion-dist splice is not included.",
+  "tags": [
+    "Code",
+    "Sessions"
+  ],
+  "main": "main.js",
+  "page": "page.js",
+  "probe": "typeof window.__cdxArchiveGrace",
+  "options": {
+    "minutes": 0
+  },
+  "settings": [
+    {
+      "key": "minutes",
+      "type": "number",
+      "label": "Auto-archive delay after PR merge or close (minutes)",
+      "help": "Wait this long after a session's PR merges or closes before the app archives it. 0 archives immediately, as the app does by default. Up to 10080 (7 days). Applies after a restart. The inactivity rule is unchanged.",
+      "min": 0,
+      "max": 10080,
+      "default": 0
+    }
+  ],
+  "patches": [
+    {
+      "target": "index.chunk-*.js",
+      "find": "(?=async checkAndArchive\\()(?=[\\s\\S]*?sessionAutoArchiveOnPrClose\\([\\w$]+\\.sessionId\\)\\?\\?(?<mod>[\\w$]+)\\.(?<get>[\\w$]+)\\(\"ccAutoArchiveOnPrClose\"\\))",
+      "replace": "__cdxGrace(){return this.__cdxG??=globalThis.__cdxAag?.create(this,()=>$<mod>.$<get>(\"ccAutoArchiveOnPrClose\")===!0)}",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "async sweep\\((?<k>[\\w$]+)=!1\\)\\{",
+      "replace": "async sweep($<k>=!1){let __cdxO=!this.sweeping;__cdxO&&this.__cdxGrace()?.begin();try{return await this.__cdxOrigSweep($<k>)}finally{__cdxO&&!this.sweeping&&await this.__cdxGrace()?.reconcileAll()}}async __cdxOrigSweep($<k>=!1){",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(?<pre>![\\w$]+\\.[\\w$]+\\((?<st>[\\w$]+)\\)\\))return;(?<post>let [\\w$]+=this\\.holdReason\\((?<se>[\\w$]+),)",
+      "replace": "$<pre>{await this.__cdxGrace()?.wait($<se>,$<st>);return}$<post>",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(?<pre>if\\(!?[\\w$]+&&[\\w$]+\\?\\.bindings===[\\w$]+\\([\\w$]+\\)&&[\\w$]+-[\\w$]+\\.at<[\\w$]+\\)return;)(?<post>if\\(!?[\\w$]+\\)\\{if\\(!this\\.takesShare\\([\\w$]+\\.sessionId\\))(?<=async checkAndArchive\\((?<se>[\\w$]+),(?<now>[\\w$]+),(?<ina>[\\w$]+),[\\w$]+\\)\\{let [\\w$]+=[\\w$]+\\?\"inactive\":\"pr\";try\\{let (?<own>[\\w$]+)=this\\.ownPrBindings\\([\\w$]+\\.prs\\),(?<st>[\\w$]+)=null,(?:[\\w$]+=!1,)+(?<unc>[\\w$]+);[\\s\\S]*?)",
+      "replace": "$<pre>if(!$<unc>&&($<st>===\"merged\"||$<st>===\"closed\")&&await this.__cdxGrace()?.wait($<se>,$<st>))return;$<post>",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(?<pre>if\\([\\w$]+\\.length>1\\)\\{this\\.prCheckedAt\\.set\\([\\w$]+\\.sessionId,[\\w$]+\\);return\\})(?=if\\([\\w$]+=[\\w$]+\\.length>0&&)(?<=async checkAndArchive\\((?<se>[\\w$]+),(?<now>[\\w$]+),(?<ina>[\\w$]+),[\\w$]+\\)\\{let [\\w$]+=[\\w$]+\\?\"inactive\":\"pr\";try\\{let (?<own>[\\w$]+)=this\\.ownPrBindings\\([\\w$]+\\.prs\\),(?<st>[\\w$]+)=null,(?:[\\w$]+=!1,)+(?<unc>[\\w$]+);[\\s\\S]*?)",
+      "replace": "$<pre>if(this.terminalVerdict($<se>.sessionId,$<own>,$<now>).terminal&&this.__cdxGrace()?.pending($<se>))return;",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(?<pre>[\\w$]+\\.length>0\\)return )(?<post>this\\.answered\\((?<rs>[\\w$]+)\\.sessionId,\"close\"\\),this\\.reopenSeen\\.set\\()",
+      "replace": "$<pre>this.__cdxGrace()?.cancel($<rs>.sessionId),$<post>",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "(?<pre>this\\.noPrAnswer\\.delete\\([\\w$]+\\.sessionId\\)\\}\\})(?<post>let [\\w$]+=await [\\w$]+\\.(?:(?:assessRemoval|inspectSessionWorktree)\\(|[\\w$]+\\([\\w$]+\\.[\\w$]+,\\[[\\w$]+\\],\\{timeoutMs:[\\w$]+,classifyDirt:!0\\}\\)))(?<=async checkAndArchive\\((?<se>[\\w$]+),(?<now>[\\w$]+),(?<ina>[\\w$]+),[\\w$]+\\)\\{let [\\w$]+=[\\w$]+\\?\"inactive\":\"pr\";try\\{let (?<own>[\\w$]+)=this\\.ownPrBindings\\([\\w$]+\\.prs\\),(?<st>[\\w$]+)=null,(?:[\\w$]+=!1,)+(?<unc>[\\w$]+);[\\s\\S]*?)",
+      "replace": "$<pre>if(!$<ina>&&$<unc>&&await this.__cdxGrace()?.wait($<se>,$<st>))return;$<post>",
+      "count": 1
+    }
+  ]
+}
