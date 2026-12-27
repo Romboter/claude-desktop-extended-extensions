@@ -17,3 +17,20 @@
 .cdx-cw-sw:focus-visible { outline: 2px solid var(--cds-fill-accent, #2a78d6); outline-offset: 2px; }
 .cdx-cw-knob { position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .cdx-cw-sw[aria-checked="true"] .cdx-cw-knob { transform: translateX(8px); }
+.cdx-cw-fill[data-stage="warn"] { background: hsl(var(--warning-100, 33 75% 55%)); }
+.cdx-cw-fill[data-stage="low"] { background: var(--cds-fill-danger, #d4493c); }
+/* keep-alive turns folded in the transcript. Folded rows keep their width and collapse to zero height:
+   display:none would give them width 0, which upsets the list's measuring. */
+[data-cdx-poke="ask"] [data-epitaxy-entry] > :not(.cdx-poke-card) { display: none; }
+[data-testid="transcript-row"][data-cdx-poke="reply"], [data-testid="transcript-row"][data-cdx-poke="follow"] { height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; }
+.cdx-poke-card { font-size: 14px; line-height: 20px; color: var(--cds-text-secondary, color-mix(in srgb, currentColor 70%, transparent)); }
+.cdx-poke-head { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; margin: 0 -8px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cdx-poke-head:hover { color: var(--cds-text-primary, currentColor); }
+.cdx-poke-head:focus-visible { outline: 1.5px solid var(--cds-fill-accent, currentColor); outline-offset: 0; }
+.cdx-poke-chev::before { content: "\203a"; display: inline-block; transition: transform .15s; }
+.cdx-poke-card[data-open] .cdx-poke-chev::before { transform: rotate(90deg); }
+.cdx-poke-body { display: none; margin: 4px 0 8px; border: 0.5px solid var(--cds-border, color-mix(in srgb, currentColor 16%, transparent)); border-radius: 12px; overflow: hidden; }
+.cdx-poke-card[data-open] .cdx-poke-body { display: block; }
+.cdx-poke-line { padding: 10px 16px; overflow-wrap: anywhere; }
+.cdx-poke-line + .cdx-poke-line:not([hidden]) { border-top: 0.5px solid var(--cds-border, color-mix(in srgb, currentColor 16%, transparent)); }
+.cdx-poke-line[hidden] { display: none; }

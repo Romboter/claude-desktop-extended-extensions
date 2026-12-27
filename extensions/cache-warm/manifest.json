@@ -1,7 +1,7 @@
 {
   "name": "cache-warm",
   "title": "Cache warm",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/cache-warm",
   "author": "Romboter",
   "description": "Keep the prompt cache warm while you're away. Uses some of your plan, within limits.",
@@ -10,6 +10,7 @@
     "Code",
     "Cost"
   ],
+  "liveOptions": true,
   "main": "main.js",
   "page": "page.js",
   "css": "page.css",

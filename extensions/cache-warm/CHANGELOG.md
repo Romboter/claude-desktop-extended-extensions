@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Keep-alive turns fold into one "cache keep-alive" line in the chat. Click it to see them.
+- A cold cache shows how long ago it expired and roughly what rebuilding it will cost.
+- The bar changes color as expiry nears.
+- The row and switch show for a Code session before any cache has been seen.
+- Setting changes apply without a restart, on app versions that support it.
+
 ## 0.2.1
 
 - The switch has a name, a focus ring and a larger click target.

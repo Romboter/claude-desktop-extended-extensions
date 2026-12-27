@@ -14,8 +14,9 @@ const POKE = "(cache keep-alive: reply with the single word ok)";
 const validId = (id) => typeof id === "string" && id.length >= 1 && id.length <= 256;
 
 exports.start = (api) => {
+  // read on every use: the loader updates api.options in place when a setting changes (manifest "liveOptions")
   const o = api.options;
-  const cfg = { enabled: true, hours: Number(o.hours) || 3, rewrites: Number(o.rewrites) >= 0 ? Number(o.rewrites) : 1, ttlEnv: process.env.CLAUDE_CODE_PROMPT_CACHE_TTL };
+  const config = () => ({ enabled: true, hours: Number(o.hours) || 3, rewrites: Number(o.rewrites) >= 0 ? Number(o.rewrites) : 1, ttlEnv: process.env.CLAUDE_CODE_PROMPT_CACHE_TTL });
   const unref = (t) => { t.unref?.(); return t; };
   let warm;
 
@@ -54,7 +55,7 @@ exports.start = (api) => {
         refine: (id) => unref(setTimeout(() => {
           try { const c = seeds.one(id); if (c) warm.refine(id, c.usage, c.at); } catch (e) { api.log("refine failed", String(e)); }
         }, 3000)),
-        config: () => cfg,
+        config,
         isOff: (id) => off.has(id),
         newUuid: () => crypto.randomUUID(),
         log: (l) => api.log(l),
