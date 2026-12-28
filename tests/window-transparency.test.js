@@ -53,7 +53,12 @@ for (const order of [["wt", "wc"], ["wc", "wt"]]) {
   assert.strictEqual(b.transparent, true, "no-controls keeps transparency: " + order);
 }
 globalThis.__cdx = { windowHooks: [] };
-wt.start({ options: { level: 0.5 }, log() {}, windowOptions: (f) => globalThis.__cdx.windowHooks.push(f) });
+const options = { level: 0.5 };
+let tick;
+const realInterval = global.setInterval;
+global.setInterval = (f) => ((tick = f), { unref() {} });
+wt.start({ options, log() {}, windowOptions: (f) => globalThis.__cdx.windowHooks.push(f) });
+global.setInterval = realInterval;
 Module._load = load;
 const o = construct(globalThis.__cdx.windowHooks, main());
 assert.strictEqual(o.transparent, true);
@@ -69,4 +74,28 @@ handlers["web-contents-created"]({}, { on: (e, f) => (wcH[e] = f), getURL: () =>
 wcH["dom-ready"]();
 assert.strictEqual(inserted.length, 1);
 assert(inserted[0].includes("50%"));
-console.log("window-transparency: ok");
+
+// pop-outs of the main view are see-through, anything else keeps its options
+const view = { setWindowOpenHandler(h) { this.handler = h; }, on: (e, f) => (view[e] = f), once() {}, getURL: () => "https://claude.ai/new" };
+win.contentView = { webContents: view };
+handlers["web-contents-created"]({}, view);
+view.setWindowOpenHandler(() => ({ action: "allow", overrideBrowserWindowOptions: { show: false, frame: false } }));
+assert.strictEqual(view.handler({ url: "about:blank" }).overrideBrowserWindowOptions.transparent, true);
+assert.strictEqual(view.handler({ url: "https://example.com" }).overrideBrowserWindowOptions.transparent, undefined);
+win.contentView = null;
+assert.strictEqual(view.handler({ url: "about:blank" }).overrideBrowserWindowOptions.transparent, undefined, "not the main window's view");
+win.contentView = { webContents: view };
+const popCss = [], popH = {};
+const pop = { on: (e, f) => (popH[e] = f), once() {}, getURL: () => "about:blank", insertCSS: (c) => (popCss.push(c), Promise.resolve("k" + popCss.length)), removeInsertedCSS: (k) => (popCss.push("removed " + k), Promise.resolve()) };
+handlers["web-contents-created"]({}, pop);
+view["did-create-window"]({ webContents: pop, setBackgroundColor() {} }, { url: "about:blank", options: { transparent: true } });
+popH["dom-ready"]();
+assert(popCss[0].includes("50%"), "pop-out styled");
+// a changed level swaps the stylesheet without a restart
+options.level = 0.3;
+tick();
+setImmediate(() => {
+  assert(popCss[1].includes("70%"));
+  assert.strictEqual(popCss[2], "removed k1");
+  console.log("window-transparency: ok");
+});

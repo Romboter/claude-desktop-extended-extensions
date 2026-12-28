@@ -1,7 +1,8 @@
 {
   "name": "diff-views",
   "title": "Diff views",
-  "version": "0.2.6",
+  "version": "0.2.7",
+  "deprecated": "Claude's built-in diff panel is the better choice now.",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/diff-views",
   "main": "main.js",
   "page": "page.js",

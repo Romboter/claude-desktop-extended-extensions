@@ -1,14 +1,14 @@
 {
   "name": "custom-shortcuts",
   "title": "Custom shortcuts",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/custom-shortcuts",
   "main": "main.js",
   "page": "page.js",
   "probe": "typeof window.__cdxCustomShortcuts + \" \" + JSON.stringify(window.__cdxCustomShortcuts && window.__cdxCustomShortcuts.state())",
   "author": "Romboter",
-  "description": "Keyboard shortcuts for Voice mode, Read aloud and sending a queued message.",
-  "details": "Set keyboard shortcuts for Voice mode, New voice chat, Read aloud and Send now on a queued message.",
+  "description": "Keyboard shortcuts for Voice mode, Read aloud, Send now and stopping Computer Use.",
+  "details": "Set keyboard shortcuts for Voice mode, New voice chat, Read aloud, Send now on a queued message, Cancel Quick write and Stop Computer Use. You can also run one from a command: claude-desktop --trigger-shortcut stop-computer-use.",
   "settings": [
     {
       "key": "voiceMode",
@@ -85,7 +85,25 @@
         { "value": "global", "label": "In any app" }
       ],
       "default": "app"
+    },
+    {
+      "key": "cancelQuickWrite",
+      "type": "shortcut",
+      "label": "Cancel Quick write",
+      "help": "Drop a running Quick write so nothing is typed. Works in any app.",
+      "default": ""
+    },
+    {
+      "key": "stopComputerUse",
+      "type": "shortcut",
+      "label": "Stop Computer Use",
+      "help": "Stop Claude while it uses your computer. Works in any app.",
+      "default": ""
     }
+  ],
+  "patches": [
+    {"target": "index.chunk-*.js", "find": "constructor\\([\\w$]+,[\\w$]+\\)\\{(?=this\\.native=[\\w$]+,this\\.platform=[\\w$]+,this\\.config=\\{enabled:!1,holdTalk:)", "replace": "$&globalThis.__cdxQuickWrite=this;", "count": 1},
+    { "target": "index.chunk-*.js", "find": "function [\\w$]+\\(\\)\\{([\\w$]+)&&([\\w$]+)\\(\\1,\"\\[cu-esc\\] escape pressed\"\\)\\}", "replace": "$&globalThis.__cdxCuStopAll=(e)=>$1?$2($1,e):[];", "count": 1 }
   ],
   "tags": [
     "Keyboard",

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.7
+Marked as deprecated: Claude's built-in diff panel is the better choice now.
+
 ## 0.2.6
 
 - The scope dropdown follows the app's theme (it was dark in light mode).

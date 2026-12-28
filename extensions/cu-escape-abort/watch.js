@@ -495,5 +495,5 @@ try{
   if(_app&&typeof _app.isReady==="function"&&_app.isReady())_armHeal();
   else if(_app&&typeof _app.once==="function")_app.once("ready",_armHeal);
 }catch(qe){}
-return Object.freeze({reset:reset,arm:arm,disarm:disarm,taskEnded:taskEnded,toolCall:toolCall,suspendAround:suspendAround,state:state,hasEscape:hasEscape,select:select});
+return Object.freeze({reset:reset,arm:arm,disarm:disarm,taskEnded:taskEnded,toolCall:toolCall,suspendAround:suspendAround,settled:prevStopped,state:state,hasEscape:hasEscape,select:select});
 })();

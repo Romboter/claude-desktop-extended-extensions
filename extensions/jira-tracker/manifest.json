@@ -1,7 +1,7 @@
 {
   "name": "jira-tracker",
   "title": "Jira tickets",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/jira-tracker",
   "author": "Romboter",
   "description": "Jira Cloud: browse your tickets and start a Code session from one.",

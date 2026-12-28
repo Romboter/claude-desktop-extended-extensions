@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- New actions: Cancel Quick write and Stop Computer Use.
+- `claude-desktop --trigger-shortcut <action>` runs an action from a command, for desktops without global keys.
+- On Wayland without global keys, the extension says so.
+
 ## 0.1.3
 Each shortcut and where it works share one row.
 

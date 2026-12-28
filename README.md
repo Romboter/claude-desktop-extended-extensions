@@ -13,8 +13,8 @@ The catalog is private until launch, so Browse catalog does not work yet.
 | [files-quick-open](extensions/files-quick-open) | Ctrl+P to open any file | |
 | [files-activity](extensions/files-activity) | Files tab follows what Claude reads and edits | Git marks: Windows |
 | [nested-repo-index](extensions/nested-repo-index) | Search files in nested git clones | |
-| [diff-views](extensions/diff-views) | Diff by working tree, branch or latest turn | |
-| [panel-tabs](extensions/panel-tabs) | Tabbed side panel | |
+| [diff-views](extensions/diff-views) | Diff by working tree, branch or latest turn | Deprecated: use the built-in diff panel |
+| [panel-tabs](extensions/panel-tabs) | Tabbed side panel | Deprecated: built into Claude |
 | [system-info](extensions/system-info) | CPU, memory and disk in the side panel | Temperature: Linux |
 | [jira-tracker](extensions/jira-tracker) | Your tickets, and a session from any of them | Jira Cloud |
 | [code-session-instructions](extensions/code-session-instructions) | Your own instructions in every new session | |
@@ -45,7 +45,7 @@ The catalog is private until launch, so Browse catalog does not work yet.
 | [github-alerts](extensions/github-alerts) | Colored note and warning callouts | |
 | [window-transparency](extensions/window-transparency) | See-through main window | |
 | [window-controls](extensions/window-controls) | System title bar, or no window buttons | |
-| [custom-shortcuts](extensions/custom-shortcuts) | Shortcuts for voice and queued messages | |
+| [custom-shortcuts](extensions/custom-shortcuts) | Shortcuts for voice, queued messages and Computer Use | |
 | [cu-escape-abort](extensions/cu-escape-abort) | Escape stops Computer Use | Linux |
 | [dev-tools-toggle](extensions/dev-tools-toggle) | Developer Tools | |
 
@@ -86,6 +86,17 @@ Sources live in `extensions/<name>/`; the folder name equals the manifest `name`
 | Publish | `node scripts/build.js https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/<tag>` |
 
 Publishing writes deterministic zips and `dist/index.json`. Upload `dist/*.zip` to the release `<tag>`, then copy `dist/index.json` over `index.json`.
+
+### Deprecating an extension
+
+Deprecate one when the app has the feature built in, or it is no longer maintained. A deprecated extension stays installable.
+
+1. In its `manifest.json`, add `"deprecated"` under `"version"`: one sentence saying why, and where the feature is now.
+2. Bump the patch version.
+3. In its `CHANGELOG.md`, add the new version: `Marked as deprecated: <the same sentence>`
+4. In the tables above, put `Deprecated: <short reason>` in its Limits column.
+5. Run the tests, then commit as `Deprecate <name>: <short reason>`.
+6. Publish (see the table above). The catalog shows nothing until then; never edit `index.json` by hand.
 
 **Shared code** goes in `shared/`:
 

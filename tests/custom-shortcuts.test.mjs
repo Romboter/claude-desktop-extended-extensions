@@ -17,7 +17,7 @@ const m = createRequire(import.meta.url)(join(EXT, "main.js"));
 
 // --- manifest ---
 const man = JSON.parse(readFileSync(join(EXT, "manifest.json"), "utf8"));
-assert(!man.live && !man.patches, "main-process extension: not live, no patches");
+assert(man.main && !man.live && man.patches.length === 2, "main-process extension: not live, two patches");
 assert(/^## 0\.1\.0/m.test(readFileSync(join(EXT, "CHANGELOG.md"), "utf8")));
 for (const id of ["voiceMode", "newVoiceChat", "readAloud", "sendNow"]) {
   assert(man.settings.some((s) => s.key === id), id);
@@ -63,6 +63,25 @@ assert.strictEqual(b.voiceMode.scope, "global");
 assert.strictEqual(b.sendNow.scope, "app");
 assert.strictEqual(warns.length, 2, warns.join(" | "));
 assert.deepStrictEqual(m._readBindings({}, () => {}), {});
+// Stop Computer Use is always a global key; a second launch can run any action by name
+assert.equal(m._readBindings({ stopComputerUse: "Ctrl+Alt+J" }, () => {}).stopComputerUse.scope, "global");
+assert.equal(m._cliAction(["claude", "--trigger-shortcut", "stop-computer-use"]), "stopComputerUse");
+assert.equal(m._cliAction(["claude", "--trigger-shortcut=send-now"]), "sendNow");
+assert.equal(m._cliAction(["claude", "--trigger-shortcut", "nope"]), null);
+assert.equal(m._cliAction(["claude"]), null);
+// Cancel Quick write: an idle controller is left alone, a held key is strayed
+const qw = (kind, hold) => ({ state: { kind }, hold, calls: [], cancelQuietly() { this.calls.push("cancel"); }, unlatch() { this.calls.push("unlatch"); }, nativeEvent() { this.calls.push("stray"); } });
+let q = qw("idle", { from: 0, until: null });
+assert.equal(m._cancelQuickWrite(q), ""); assert.deepEqual(q.calls, []);
+q = qw("listening", { from: 1, until: null });
+assert.equal(m._cancelQuickWrite(q), "listening"); assert.deepEqual(q.calls, ["cancel", "stray"]);
+q = qw("idle", { from: 1, until: null, latched: true });
+assert.equal(m._cancelQuickWrite(q), "starting"); assert.deepEqual(q.calls, ["unlatch"]);
+const [quick, stop] = JSON.parse((await import("node:fs")).readFileSync(new URL("../extensions/custom-shortcuts/manifest.json", import.meta.url), "utf8")).patches;
+assert.equal('class{constructor(e,t){this.native=e,this.platform=t,this.config={enabled:!1,holdTalk:"off"}'.replace(new RegExp(quick.find), quick.replace),
+  'class{constructor(e,t){globalThis.__cdxQuickWrite=this;this.native=e,this.platform=t,this.config={enabled:!1,holdTalk:"off"}');
+assert.equal('function R(){D&&z(D,"[cu-esc] escape pressed")}'.replace(new RegExp(stop.find), stop.replace),
+  'function R(){D&&z(D,"[cu-esc] escape pressed")}globalThis.__cdxCuStopAll=(e)=>D?z(D,e):[];');
 console.log("custom-shortcuts node tests ok");
 
 // --- page half in headless Chrome ---

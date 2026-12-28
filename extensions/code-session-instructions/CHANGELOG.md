@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Takes long instructions, up to the limit you set (500,000 characters at most), on app versions that support it. It stopped at 20,000 before.
+- Saving no longer asks for a restart.
+
 ## Unreleased
 The instructions field is now a multi-line `textarea` (needs the loader with that setting type; up to 20000 characters). A literal `\n` in already-saved text still becomes a line break.
 

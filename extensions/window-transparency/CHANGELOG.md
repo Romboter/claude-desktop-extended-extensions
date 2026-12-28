@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.0
+Pop-out windows are see-through too. The transparency setting is a slider that applies as you drag it.
+
 ## 0.1.1
 The setting's help warns that high values make text harder to read.
 

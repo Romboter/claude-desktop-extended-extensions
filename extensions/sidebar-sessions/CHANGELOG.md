@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3
+Sidebar rows that show a shortcut hint (such as Search, Ctrl+K) are read by their label alone.
+
 ## 0.1.2
 Marked as deprecated: Claude now has this built in (Your library, Code tab).
 

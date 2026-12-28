@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2
+Sidebar rows that show a shortcut hint (such as Search, Ctrl+K) are read by their label alone.
+
 ## 0.1.1
 Limit bars turn the warning color from 80%, like the Context bar; state badges are easier to read on light; color swatches show hover and keyboard focus; in a narrow sidebar the numbers wrap under the limit name instead of cutting it off.
 

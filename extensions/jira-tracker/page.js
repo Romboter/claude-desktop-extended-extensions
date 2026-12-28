@@ -164,7 +164,7 @@ import { reportHealth } from "../../shared/health.js";
     var target = targetOf(row);
     var link = target.matches("a") ? target : null;
     row.querySelectorAll(INTERACTIVE).forEach(function (n) { if (n !== target && !n.contains(target)) n.remove(); });
-    row.querySelectorAll('kbd,[data-cds="Badge"]').forEach(function (n) { n.remove(); });
+    row.querySelectorAll('kbd,[data-cds="Badge"],[data-cds="Shortcut"]').forEach(function (n) { n.remove(); });
     stripAttrs(row, MODEL_STATE);
     if (link) { link.removeAttribute("href"); link.setAttribute("role", "button"); link.setAttribute("tabindex", "0"); }
     menu.placeIcon(row, target);

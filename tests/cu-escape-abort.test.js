@@ -7,13 +7,16 @@ const ext = path.join(__dirname, "..", "extensions", "cu-escape-abort");
 const manifest = JSON.parse(fs.readFileSync(path.join(ext, "manifest.json"), "utf8"));
 const sample = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "cu-escape-abort-upstream.json"), "utf8")).escape;
 const rx = (p) => new RegExp(p.find, "g");
-const [A, B] = manifest.patches;
+const [A, B, C] = manifest.patches;
 assert.strictEqual((sample.match(rx(A)) || []).length, A.count);
 assert.strictEqual((sample.match(rx(B)) || []).length, B.count);
 const out = sample.replace(rx(A), A.replace).replace(rx(B), B.replace);
 assert(out.includes('function pAi(){if(globalThis.__cdxCuEsc?.arm(uAi,zx.currentHolder,pAi)===true){if(SI){u.globalShortcut.unregister("Escape");SI=!1;aAi=0}return}if(!SI){aAi=0;try{if(!u.globalShortcut.register("Escape",uAi))'), out);
 assert(out.includes('function mAi(){globalThis.__cdxCuEsc?.disarm();SI&&(u.globalShortcut.unregister("Escape")'), out);
 new Function("var zx,SI,aAi,CI,xI,u,R;" + out + ";return gAi"); // still parses
+// Claude's own Escape waits for our watcher to have let go
+assert.strictEqual((sample.match(rx(C)) || []).length, C.count);
+assert(sample.replace(rx(C), C.replace).includes("await P().then(async(__cdxR)=>{await globalThis.__cdxCuEsc?.settled();return __cdxR}):()=>void 0;"));
 // newer Linux builds add a Wayland check to the condition: matched, and kept
 const way = sample.replace("if(!SI){", "if(!(SI||X_())){");
 assert.strictEqual((way.match(rx(A)) || []).length, A.count);

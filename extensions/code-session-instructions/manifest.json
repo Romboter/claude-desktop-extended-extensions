@@ -1,12 +1,13 @@
 {
   "name": "code-session-instructions",
   "title": "Session instructions",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/code-session-instructions",
   "author": "Romboter",
   "description": "Add your own instructions to every new Code session.",
   "details": "Add your own instructions to every new Code session, like --append-system-prompt in the CLI.",
   "tags": ["Code", "Prompt"],
+  "liveOptions": true,
   "main": "main.js",
   "probe": "typeof globalThis.__cdxCsi",
   "options": { "text": "", "maxChars": 50000 },
@@ -14,6 +15,7 @@
     {
       "key": "text",
       "type": "textarea",
+      "maxLength": 500000,
       "label": "Instructions for every new Code session",
       "help": "Appended to the system prompt, before your organization's instructions. Empty adds nothing. Applies to the next session you start.",
       "default": ""

@@ -1,6 +1,6 @@
 "use strict";
-// Translucent main window. transparent:true is a constructor option, so a change needs a restart.
-// Ported from claude-desktop-extra; the pop-out windows and the live slider are not ported (see CHANGELOG).
+// Translucent main window and its pop-outs. transparent:true is a constructor option, so turning it on needs a
+// restart; the level applies live. Ported from claude-desktop-extra.
 const { buildCss, SHELL_CSS } = require("./css.js");
 
 const CLEAR = "#00000000";
@@ -17,7 +17,7 @@ function apply(opts) {
 }
 
 // Upstream repaints with opaque colours on every theme change; keep the window clear.
-function guardPaint(win, electron) {
+function guardPaint(win, electron, popup) {
   win.setBackgroundColor = function () {};
   const orig = win.setTitleBarOverlay;
   if (typeof orig !== "function") return;
@@ -26,7 +26,8 @@ function guardPaint(win, electron) {
     return orig.call(win, o);
   };
   try {
-    orig.call(win, { color: CLEAR, symbolColor: electron.nativeTheme.shouldUseDarkColors ? "#fff" : "#000", height: 36 });
+    if (!popup) orig.call(win, { color: CLEAR, symbolColor: electron.nativeTheme.shouldUseDarkColors ? "#fff" : "#000", height: 36 });
+    else if (popup.titleBarOverlay) orig.call(win, { ...popup.titleBarOverlay, color: CLEAR });
   } catch {} // no overlay on this window
 }
 
@@ -41,9 +42,29 @@ exports.clampLevel = clampLevel;
 exports.appOrigin = appOrigin;
 exports.start = (api) => {
   const electron = require("electron");
-  const level = clampLevel(api.options.level);
-  const css = buildCss(Math.round((1 - level) * 1000) / 1000);
-  let pending = false, main = null;
+  const cssNow = () => buildCss(Math.round((1 - clampLevel(api.options.level)) * 1000) / 1000);
+  let css = cssNow(), pending = false, main = null;
+  const popouts = new WeakSet(); // webContents of the see-through pop-outs
+  const styled = new Map(); // webContents -> promise of its stylesheet's key
+  const insert = (wc) => wc.insertCSS(css).catch(() => null);
+  const style = (wc) => {
+    if (!styled.has(wc) && wc.once) wc.once("destroyed", () => styled.delete(wc));
+    styled.set(wc, insert(wc));
+  };
+  // ponytail: the loader has no "setting changed" event, so look at the level a few times a second
+  setInterval(() => {
+    const next = cssNow();
+    if (next === css) return;
+    css = next;
+    // the new sheet goes in before the old one comes out, so there is no opaque flash
+    for (const [wc, prev] of styled) {
+      styled.set(wc, prev.then(async (old) => {
+        const key = await insert(wc);
+        if (old) await wc.removeInsertedCSS(old).catch(() => {});
+        return key;
+      }));
+    }
+  }, 200).unref();
   // Decide from the FINAL options: other extensions (window-controls) may rewrite frame/titleBarStyle, so the
   // deciding hook must run last. `probe` runs wherever the loader put us and makes sure `last` is at the end.
   const last = (opts) => {
@@ -62,18 +83,38 @@ exports.start = (api) => {
     pending = false;
     main = win;
     guardPaint(win, electron);
-    api.log("main window built transparent, level", level);
+    api.log("main window built transparent, level", api.options.level);
   });
+  // Pop-outs are window.open("about:blank") children that the app's own open handler configures, so wrap
+  // that handler rather than patching the app.
+  const popoutOptions = (opener, details, res) => {
+    const o = res && res.action === "allow" && res.overrideBrowserWindowOptions;
+    if (!o || o.show !== false || details.url !== "about:blank") return res;
+    if (!main || main.isDestroyed() || !owns(main.contentView, opener) || !appOrigin(opener.getURL())) return res;
+    return { ...res, overrideBrowserWindowOptions: { ...o, transparent: true, backgroundColor: CLEAR } };
+  };
   electron.app.on("web-contents-created", (_e, wc) => {
+    const setHandler = wc.setWindowOpenHandler;
+    if (typeof setHandler === "function") {
+      wc.setWindowOpenHandler = (handler) => setHandler.call(wc, (details) => popoutOptions(wc, details, handler(details)));
+    }
+    wc.on("did-create-window", (win, d) => {
+      const o = d && d.options;
+      if (!o || o.transparent !== true || d.url !== "about:blank" || !owns(main && main.contentView, wc)) return;
+      guardPaint(win, electron, o);
+      popouts.add(win.webContents);
+    });
     wc.on("dom-ready", () => {
+      styled.delete(wc); // a new document: the old sheet is gone
       if (!main || main.isDestroyed()) return;
       const url = wc.getURL() || "";
-      if (appOrigin(url)) {
+      if (url === "about:blank" && popouts.has(wc)) style(wc);
+      else if (appOrigin(url)) {
         // Code and Design windows keep their own opaque look: skip views another window owns.
         const other = electron.BrowserWindow.getAllWindows().some((w) => w !== main && !w.isDestroyed() && (w.webContents === wc || owns(w.contentView, wc)));
-        if (!other) wc.insertCSS(css).catch(() => {});
+        if (!other) style(wc);
       } else if (shellPage(url)) wc.insertCSS(SHELL_CSS).catch(() => {});
     });
   });
-  api.log("installed, level", level);
+  api.log("installed, level", api.options.level);
 };

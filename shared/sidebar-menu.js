@@ -34,7 +34,7 @@ export function sidebarMenu(cfg) {
       var c = node.childNodes[i];
       if (c.nodeType === 3) out += c.nodeValue;
       else if (c.nodeType === 1 && c.tagName !== "KBD" && !c.matches(INTERACTIVE) &&
-        c.getAttribute("data-cds") !== "Badge") out += ownLabel(c);
+        !c.matches('[data-cds="Badge"],[data-cds="Shortcut"]')) out += ownLabel(c);
     }
     return out;
   }
@@ -115,7 +115,7 @@ export function sidebarMenu(cfg) {
     var item = model.cloneNode(true);
     item.setAttribute(MORE_ATTR, "1");
     item.querySelectorAll(INTERACTIVE).forEach(function (n) { n.remove(); });
-    item.querySelectorAll('[data-cds="Badge"]').forEach(function (n) { n.remove(); });
+    item.querySelectorAll('[data-cds="Badge"],[data-cds="Shortcut"]').forEach(function (n) { n.remove(); });
     stripAttrs(item, MODEL_STATE);
     placeIcon(item, item);
     relabel(item);

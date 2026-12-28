@@ -46,7 +46,7 @@ import { reportHealth } from "../../shared/health.js";
     // The row to insert after; then the row to insert before; then after.
     after: { nav: "search", action: "search", labels: ["Search"] },
     before: { nav: "more", labels: ["More"] },
-    lastResort: { nav: "new", labels: ["New"] },
+    lastResort: { nav: "new", action: "new", labels: ["New"] },
     // Rows whose markup the new row is cloned from, in order of preference:
     // plain navigation rows first, Search (has a <kbd>) and New last.
     model: ["Artifacts", "Plugins", "Scheduled", "Customize", "Projects", "On-call", "Search", "New"],
@@ -243,7 +243,7 @@ import { reportHealth } from "../../shared/health.js";
     row.setAttribute(ATTR, "1");
     var target = targetOf(row);
     row.querySelectorAll(INTERACTIVE).forEach(function (n) { if (n !== target && !n.contains(target)) n.remove(); });
-    row.querySelectorAll('kbd,[data-cds="Badge"],[data-row-controls],[data-row-decoration]').forEach(function (n) { n.remove(); });
+    row.querySelectorAll('kbd,[data-cds="Badge"],[data-cds="Shortcut"],[data-row-controls],[data-row-decoration]').forEach(function (n) { n.remove(); });
     stripAttrs(row, MODEL_STATE);
     if (target.matches("a")) {
       target.removeAttribute("href");

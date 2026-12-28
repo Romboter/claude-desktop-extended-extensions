@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Waits for the Escape watcher to let go before Claude presses Escape itself, so the key is not lost.
+
 ## 0.1.2
 
 Browse catalog now hides it on operating systems it does not run on.

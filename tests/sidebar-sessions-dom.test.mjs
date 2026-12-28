@@ -26,7 +26,7 @@ const html = `<!doctype html>
 <div data-testid="sidebar" id="side">
   <div id="nav">
     <div class="group hit-row" id="w-new"><button class="w-full shrink-0 border-none"><svg class="ico" viewBox="0 0 20 20"></svg>New<kbd>Ctrl+N</kbd></button></div>
-    <div class="group hit-row" id="w-search"><button class="w-full shrink-0 border-none" aria-keyshortcuts="Control+Shift+K"><svg class="ico" viewBox="0 0 20 20"></svg>Search<kbd>Ctrl+Shift+K</kbd></button></div>
+    <div class="group hit-row" id="w-search"><button class="w-full shrink-0 border-none" aria-keyshortcuts="Control+Shift+K"><svg class="ico" viewBox="0 0 20 20"></svg>Search<span data-cds="Shortcut"><kbd>Ctrl</kbd>+<kbd>K</kbd></span></button></div>
     <div class="group hit-row" id="w-projects"><button class="w-full shrink-0 border-none"><svg class="ico" viewBox="0 0 20 20"></svg>Projects<span data-cds="Badge">Beta</span></button></div>
     <div class="group hit-row" id="w-artifacts" data-nav-item="epitaxy-apps"><button class="w-full shrink-0 border-none" id="art"><svg class="ico" viewBox="0 0 20 20"></svg>Artifacts</button><button aria-label="New from a template" class="ctl"><svg viewBox="0 0 20 20"></svg></button></div>
     <div class="group hit-row" id="w-plugins"><button class="w-full shrink-0 border-none" aria-current="page"><svg class="ico" viewBox="0 0 20 20"></svg>Plugins</button></div>
@@ -73,7 +73,7 @@ later(function step1() {
   var b = r && r.querySelector("button");
   ok(b && b.textContent.trim() === "Sessions" && b.getAttribute("aria-label") === "Sessions", "D1: label and aria-label are Sessions");
   ok(r && r.querySelectorAll("button").length === 1, "D1: the model's nested control button is removed");
-  ok(r && !r.querySelector("kbd,[data-cds=Badge],[id],[aria-current],[data-nav-item]"), "D1: no kbd, badge, id, aria-current or data-nav-item carried over");
+  ok(r && !r.querySelector("kbd,[data-cds=Badge],[data-cds=Shortcut],[id],[aria-current],[data-nav-item]"), "D1: no kbd, badge, id, aria-current or data-nav-item carried over");
   ok(r && r.querySelectorAll("svg").length === 1 && r.querySelector("svg").getAttribute("class") === "ico", "D1: one icon, with the model icon's class");
   ok(document.getElementById("art").textContent === "Artifacts", "D1: the model row itself is untouched");
   ok(!b.classList.contains("cdb-sessions-row-active") && !b.hasAttribute("aria-current"), "D1: inactive off the sessions page");

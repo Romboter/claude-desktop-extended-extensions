@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.6
+Sidebar rows that show a shortcut hint (such as Search, Ctrl+K) are read by their label alone.
+
 ## 0.1.5
 A tidier setup form with a link to create the token; ticket titles stay readable in narrow windows and beside an open ticket; a clearer sidebar icon; the gear button uses a drawn icon; greyed-out menu items say why; Set up Jira stands out; easier-to-hit status buttons and links, and a more readable In Progress status in dark mode.
 
