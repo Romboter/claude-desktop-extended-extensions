@@ -14,7 +14,7 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/allow-non-anthropic-models",
       "changelog": "The patches apply unconditionally. The app validates the configured model names before an extension's main code runs, so 0.1.0 still dropped them at startup. The setting, `main.js` and the Setup window `--desktop-features` patch are gone; turn the extension off to get the app's own checks back.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/allow-non-anthropic-models-0.2.0.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/allow-non-anthropic-models-0.2.0.zip",
       "sha256": "019b2a4b9636446179feacb78c4a64fccec41a3ec2961e9c9740559d5709ae39"
     },
     {
@@ -30,7 +30,7 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/auto-archive-grace",
       "changelog": "Shorter time-left wording, an underlined Keep this session button, and its error in the theme's error colour.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/auto-archive-grace-0.1.1.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/auto-archive-grace-0.1.1.zip",
       "sha256": "2e4c080314e3c1e31e5a22aa60c5c355e87fc56b8cee8cc791d737fdafe8026f"
     },
     {
@@ -46,7 +46,7 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/autofix-extras",
       "changelog": "- Fits app 20.3155.1.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/autofix-extras-0.1.1.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/autofix-extras-0.1.1.zip",
       "sha256": "d59b392522ffa25701e01fdd2e04e3a2afe9dbdd2b0d1d46cbe7a2f929197e9b"
     },
     {
@@ -62,13 +62,13 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/cache-warm",
       "changelog": "- Keep-alive turns fold into one \"cache keep-alive\" line in the chat. Click it to see them. - A cold cache shows how long ago it expired and roughly what rebuilding it will cost. - The bar changes color as expiry nears. - The row and switch show for a Code session before any cache has been seen. - Setting changes apply without a restart, on app versions that support it.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/cache-warm-0.3.0.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/cache-warm-0.3.0.zip",
       "sha256": "2c71ff635411d6613c1e13e4ca36f8ed4583bd0d7117bb5d60810cab5bbcc754"
     },
     {
       "name": "code-session-instructions",
       "title": "Session instructions",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Add your own instructions to every new Code session.",
       "details": "Add your own instructions to every new Code session, like --append-system-prompt in the CLI.",
       "author": "Romboter",
@@ -77,14 +77,14 @@
         "Prompt"
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/code-session-instructions",
-      "changelog": "Port of the fork's Code session instructions. Appends your text to the system prompt of every new Code session through the session options, so Anthropic's prompt is untouched and organization instructions still come last. Empty text changes nothing. A change applies to the next session without a restart; turning the extension on needs one. The text field is one line (`\\n` makes a line break); the fork had a multi-line editor and a settings-file limit override, here the limit is a setting.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/code-session-instructions-0.1.0.zip",
-      "sha256": "ea72080349100c9fefda02125eb75f8c8c6d723b62720f764b3c2d713b2b288b"
+      "changelog": "- Takes long instructions, up to the limit you set (500,000 characters at most), on app versions that support it. It stopped at 20,000 before. - Saving no longer asks for a restart.",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/code-session-instructions-0.2.0.zip",
+      "sha256": "0ceffb0c80a342911a094c5c8dd3ff568a06b153fbcec6e945121c8300f5b3fd"
     },
     {
       "name": "cu-escape-abort",
       "title": "Escape stops Computer Use",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Linux: press Escape to stop Claude while it controls your desktop.",
       "details": "Press Escape to stop Claude while it controls your desktop. Linux only: X11, sway, Hyprland and KDE Wayland.",
       "author": "Romboter",
@@ -96,9 +96,9 @@
         "linux"
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/cu-escape-abort",
-      "changelog": "Browse catalog now hides it on operating systems it does not run on.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/cu-escape-abort-0.1.2.zip",
-      "sha256": "ab9a14ac82a936e3ecbe628492cad71dca5729b550c8a77db158db16f3246c3a"
+      "changelog": "- Waits for the Escape watcher to let go before Claude presses Escape itself, so the key is not lost.",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/cu-escape-abort-0.1.3.zip",
+      "sha256": "60bd8a96291eb2dd7fbcc651d6e421fcc3762dcd737658cb4c0d9bebd3082634"
     },
     {
       "name": "custom-models",
@@ -117,24 +117,24 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/custom-models",
       "changelog": "Browse catalog now hides it on operating systems it does not run on.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/custom-models-0.1.4.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/custom-models-0.1.4.zip",
       "sha256": "49e2cdd33fa7f4269bacba38c36783e07eca4d2ceb48d9b1273b1e1f91740976"
     },
     {
       "name": "custom-shortcuts",
       "title": "Custom shortcuts",
-      "version": "0.1.3",
-      "description": "Keyboard shortcuts for Voice mode, Read aloud and sending a queued message.",
-      "details": "Set keyboard shortcuts for Voice mode, New voice chat, Read aloud and Send now on a queued message.",
+      "version": "0.2.0",
+      "description": "Keyboard shortcuts for Voice mode, Read aloud, Send now and stopping Computer Use.",
+      "details": "Set keyboard shortcuts for Voice mode, New voice chat, Read aloud, Send now on a queued message, Cancel Quick write and Stop Computer Use. You can also run one from a command: claude-desktop --trigger-shortcut stop-computer-use.",
       "author": "Romboter",
       "tags": [
         "Keyboard",
         "Voice"
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/custom-shortcuts",
-      "changelog": "Each shortcut and where it works share one row.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/custom-shortcuts-0.1.3.zip",
-      "sha256": "daee8757b3a3ac3d3c144c0eb21ee146233b962899208e0dfd22c1a2a2bf2fd4"
+      "changelog": "- New actions: Cancel Quick write and Stop Computer Use. - `claude-desktop --trigger-shortcut <action>` runs an action from a command, for desktops without global keys. - On Wayland without global keys, the extension says so.",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/custom-shortcuts-0.2.0.zip",
+      "sha256": "78a681c7f04560d1a4f767cc3b88f76fa3101d6649c8325ef9006075d1e91e09"
     },
     {
       "name": "dev-tools-toggle",
@@ -148,13 +148,13 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/dev-tools-toggle",
       "changelog": "Patches the app's developer-settings reader instead of writing developer_settings.json. The app reads that file before an extension's main code runs, and restoring it on quit was unreliable. Nothing is written any more, so disabling needs no cleanup.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/dev-tools-toggle-0.3.0.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/dev-tools-toggle-0.3.0.zip",
       "sha256": "06b0d472ddd2e2cf37d4f6fef8163a7b7f9d8be83b3e8eeaaf86399fdd0433a7"
     },
     {
       "name": "diff-views",
       "title": "Diff views",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "description": "Diff your working tree, your whole branch or just Claude's latest turn.",
       "details": "Choose what the Code tab's diff panel shows: working tree, everything on your branch, or the latest turn. Also corrects the base branch name.",
       "author": "Romboter",
@@ -162,10 +162,11 @@
         "Code",
         "Git"
       ],
+      "deprecated": "Claude's built-in diff panel is the better choice now.",
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/diff-views",
-      "changelog": "- The scope dropdown follows the app's theme (it was dark in light mode). - A switch that fails puts the dropdown back on the scope still showing. - \"Latest turn\" says \"(none yet)\" while it is unavailable. - The scope dropdown is borderless, like a toolbar button.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/diff-views-0.2.6.zip",
-      "sha256": "0dfcae7d203d06ea3e4914f2c0ade6ab9e31cc13190a0d7a92ba697cbe3f5ad7"
+      "changelog": "Marked as deprecated: Claude's built-in diff panel is the better choice now.",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/diff-views-0.2.7.zip",
+      "sha256": "245c59731c8238f4e54df7ea9717b449469845de0c3ba0ab84e35ae5034baa3f"
     },
     {
       "name": "files-activity",
@@ -180,7 +181,7 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/files-activity",
       "changelog": "- Light theme: the shimmering file name stays readable. With reduced motion it is a solid colour. - Dark theme: the dimmed folder names are easier to read.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/files-activity-0.1.2.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/files-activity-0.1.2.zip",
       "sha256": "af185ec687628470bf9ba2f0c046866decb378418a9a3ffc2c478f9938aac0e0"
     },
     {
@@ -196,7 +197,7 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/files-quick-open",
       "changelog": "- Long result lists scroll, and the arrow keys keep the selection in view. - A failed search says so instead of \"No matching files\". - The box follows the app's popover look in both themes and fits narrow windows. - Screen readers hear the selected result, Tab stays in the box, and hovering a row shows its full path.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/files-quick-open-0.1.3.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/files-quick-open-0.1.3.zip",
       "sha256": "ec6a1dc0dd0b8738cf29c65f642861c144e0d5e9569d10e08fd299cbfd72b31a"
     },
     {
@@ -212,13 +213,13 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/github-alerts",
       "changelog": "Callout labels are easier to read, mostly Tip and Warning on light.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/github-alerts-0.0.2.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/github-alerts-0.0.2.zip",
       "sha256": "ed401b6fb105e5dd00e6d91806e0446a26f1027e2b5fda85a5414cf07f282b65"
     },
     {
       "name": "jira-tracker",
       "title": "Jira tickets",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "description": "Jira Cloud: browse your tickets and start a Code session from one.",
       "details": "See your Jira tickets as a list or board inside the app, change their status, and start a Code session on any ticket. Jira Cloud only.",
       "author": "Romboter",
@@ -227,9 +228,9 @@
         "Integrations"
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/jira-tracker",
-      "changelog": "A tidier setup form with a link to create the token; ticket titles stay readable in narrow windows and beside an open ticket; a clearer sidebar icon; the gear button uses a drawn icon; greyed-out menu items say why; Set up Jira stands out; easier-to-hit status buttons and links, and a more readable In Progress status in dark mode.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/jira-tracker-0.1.5.zip",
-      "sha256": "34a17523b2e5b05b85ff0bba3fac82c6fec1c2298b58f1de842aca0ef071e4cd"
+      "changelog": "Sidebar rows that show a shortcut hint (such as Search, Ctrl+K) are read by their label alone.",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/jira-tracker-0.1.6.zip",
+      "sha256": "11197f9213e61c127322f305b7814e0547b343aa07f7de77fe46e6dc99f07bdb"
     },
     {
       "name": "nested-repo-index",
@@ -244,13 +245,13 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/nested-repo-index",
       "changelog": "- No longer locked to app 19.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/nested-repo-index-0.1.1.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/nested-repo-index-0.1.1.zip",
       "sha256": "30e56033f6f16492d6d1fee0f55cacd3161c0971694f9ee191a8159675962018"
     },
     {
       "name": "panel-tabs",
       "title": "Side panel tabs",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Turn the Code tab's side panel into tabs.",
       "details": "Turn the Code tab's side panel into tabs, using the app's built-in tabbed mode.",
       "author": "Romboter",
@@ -258,10 +259,11 @@
         "Code",
         "Layout"
       ],
+      "deprecated": "Claude now has tabbed side panels built in.",
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/panel-tabs",
-      "changelog": "Ported from claude-desktop-extra: turns on upstream's tabbed side panel (tab row, + menu, empty-panel launcher) while the extension is enabled. Switching it off restores the tiled layout without a reload.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/panel-tabs-0.1.0.zip",
-      "sha256": "9492ef2458fe2a141fb5227b5b69e0cd8549fbce2ac1b8c0b100a7dd62a32e6e"
+      "changelog": "Marked as deprecated: Claude now has tabbed side panels built in.",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/panel-tabs-0.1.1.zip",
+      "sha256": "9fd163df125cc82af607815cba176bf90017235e0c358fb7b710772500ad3f50"
     },
     {
       "name": "session-start-always-allow",
@@ -276,13 +278,13 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/session-start-always-allow",
       "changelog": "- Fits app 20.3155.1.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/session-start-always-allow-0.2.1.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/session-start-always-allow-0.2.1.zip",
       "sha256": "452c839a5f872fcb1651327445be03cc821b4c16a05d2c3e05173a4426151889"
     },
     {
       "name": "sidebar-sessions",
       "title": "Sessions in sidebar",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "description": "Open all your sessions, active and archived, from the sidebar.",
       "details": "Open all your sessions, active and archived, from a Sessions row in the sidebar.",
       "author": "Romboter",
@@ -292,9 +294,9 @@
       ],
       "deprecated": "Claude now has this built in: Your library, Code tab.",
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/sidebar-sessions",
-      "changelog": "Marked as deprecated: Claude now has this built in (Your library, Code tab).",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/sidebar-sessions-0.1.2.zip",
-      "sha256": "b60094201728fb733e7c6261353ae42a063712fe8318e39a1849f478dc3b9bad"
+      "changelog": "Sidebar rows that show a shortcut hint (such as Search, Ctrl+K) are read by their label alone.",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/sidebar-sessions-0.1.3.zip",
+      "sha256": "d3e6fb3d518bd5d0fd7e09f7af8dc4891cd51d3f4c8568129f6313442ea5c031"
     },
     {
       "name": "system-info",
@@ -309,7 +311,7 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/system-info",
       "changelog": "Hovering the per-thread bars shows their values. Narrow side panels no longer wrap the rows, and a failed reading says so instead of showing dashes forever. Warning colour follows the theme. The \"Updates every 2 s.\" line is gone.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/system-info-0.1.2.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/system-info-0.1.2.zip",
       "sha256": "698c7be6a75376cd478691d1e4c21327a6f7f1a95c803a7489746b9c9ddb3ab2"
     },
     {
@@ -325,13 +327,13 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/transcript-limits",
       "changelog": "Ported from claude-desktop-extra: load large sessions in full. Raises the transcript load limits (main 256 MiB, subagents 192 MiB by default, both adjustable) and sizes the parse cache to match, in the main process and the heavy-work worker. Off, upstream's limits are untouched.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/transcript-limits-0.1.0.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/transcript-limits-0.1.0.zip",
       "sha256": "cdff839e83cf691d7e0dbe03ab8fdeb94db54b80c647d0d509578bc39643be71"
     },
     {
       "name": "usage-status",
       "title": "Usage status",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "description": "Track plan usage and session status in the sidebar, and color-code sessions.",
       "details": "Track your plan usage and pace in the sidebar, see each session's state and the open one's context, and color-code sessions.",
       "author": "Romboter",
@@ -340,9 +342,9 @@
         "Cost"
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/usage-status",
-      "changelog": "Limit bars turn the warning color from 80%, like the Context bar; state badges are easier to read on light; color swatches show hover and keyboard focus; in a narrow sidebar the numbers wrap under the limit name instead of cutting it off.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/usage-status-0.1.1.zip",
-      "sha256": "42849cee23494142c1dc286f71021e74341acc6c49d95fb57f64b6aba955a409"
+      "changelog": "Sidebar rows that show a shortcut hint (such as Search, Ctrl+K) are read by their label alone.",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/usage-status-0.1.2.zip",
+      "sha256": "8c437d6e872388feff417b8f0f7888b08cc9853861d806291d0a4a30fa696d25"
     },
     {
       "name": "window-controls",
@@ -357,24 +359,24 @@
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/window-controls",
       "changelog": "The Hide window controls help says how to close the window.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/window-controls-0.1.1.zip",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/window-controls-0.1.1.zip",
       "sha256": "63a6c5af6975a70b6407634f1028f8503b915cb84ed8b7611f0f9a144012273a"
     },
     {
       "name": "window-transparency",
       "title": "Window transparency",
-      "version": "0.1.1",
-      "description": "See your desktop through Claude's main window.",
-      "details": "See your desktop through Claude's main window, as much or as little as you like.",
+      "version": "0.2.0",
+      "description": "See your desktop through Claude's windows.",
+      "details": "See your desktop through Claude's main window and pop-out windows, as much or as little as you like.",
       "author": "Romboter",
       "tags": [
         "Appearance",
         "Window"
       ],
       "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/window-transparency",
-      "changelog": "The setting's help warns that high values make text harder to read.",
-      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v3/window-transparency-0.1.1.zip",
-      "sha256": "5c60735e7d7d2eaa5dd8738749fafef45b5233be2ab57a8fa1fd9f7b0636cb7c"
+      "changelog": "Pop-out windows are see-through too. The transparency setting is a slider that applies as you drag it.",
+      "url": "https://github.com/Romboter/claude-desktop-extended-extensions/releases/download/v4/window-transparency-0.2.0.zip",
+      "sha256": "61a6ce6d60644eb9edf92e21a741c436cbad68491e9bfd40d0ad7d835b440835"
     }
   ]
 }
