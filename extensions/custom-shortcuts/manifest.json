@@ -1,7 +1,7 @@
 {
   "name": "custom-shortcuts",
   "title": "Custom shortcuts",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/custom-shortcuts",
   "main": "main.js",
   "page": "page.js",
@@ -103,7 +103,7 @@
   ],
   "patches": [
     {"target": "index.chunk-*.js", "find": "constructor\\([\\w$]+,[\\w$]+\\)\\{(?=this\\.native=[\\w$]+,this\\.platform=[\\w$]+,this\\.config=\\{enabled:!1,holdTalk:)", "replace": "$&globalThis.__cdxQuickWrite=this;", "count": 1},
-    { "target": "index.chunk-*.js", "find": "function [\\w$]+\\(\\)\\{([\\w$]+)&&([\\w$]+)\\(\\1,\"\\[cu-esc\\] escape pressed\"\\)\\}", "replace": "$&globalThis.__cdxCuStopAll=(e)=>$1?$2($1,e):[];", "count": 1 }
+    { "target": "index.chunk-*.js", "find": "function [\\w$]+\\(\\)\\{(?:\\(!)?([\\w$]+)(?:&&|\\|\\|)([\\w$]+)\\(\\1,\"\\[cu-esc\\] escape pressed\"\\)[^{}]*\\}", "replace": "$&globalThis.__cdxCuStopAll=(e)=>$1?$2($1,e):[];", "count": 1 }
   ],
   "tags": [
     "Keyboard",
