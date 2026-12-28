@@ -1,0 +1,124 @@
+# Hourly: a new Claude Desktop? Then check every extension against it, on Windows and Linux, and keep one issue
+# per broken extension (label upstream-break). A "Tested ..." issue per version pair records what is done.
+# The app is built by the newest claude-desktop-extended release, as a user gets it.
+name: upstream
+on:
+  schedule:
+    - cron: "37 * * * *"
+  push:
+    branches: [main]
+    paths: ["extensions/**", "shared/**"] # a fix closes its issue
+  workflow_dispatch: # always tests, new or not
+permissions:
+  contents: read
+  issues: write
+concurrency: upstream
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.v.outputs.run }}
+      versions: ${{ steps.v.outputs.versions }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { repository: Romboter/claude-desktop-extended, path: .core }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 24 }
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          win=$(node .core/scripts/release-check.js latest | node -p "JSON.parse(require('fs').readFileSync(0)).version")
+          curl -fsSL --retry 3 -o Packages https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages
+          read -r linux _ < <(node .core/scripts/release-check.js parse-packages Packages)
+          versions="Claude Desktop Windows $win, Linux $linux"
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+          seen=$(gh issue list --label upstream-version --state all --limit 500 --json title -q '.[].title')
+          if [ "$GITHUB_EVENT_NAME" != schedule ] || ! grep -qxF "Tested $versions" <<< "$seen"; then echo "run=true" >> "$GITHUB_OUTPUT"; fi
+
+  check:
+    needs: detect
+    if: needs.detect.outputs.run
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: win32, runner: windows-latest }
+          - { os: linux, runner: ubuntu-latest }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { repository: Romboter/claude-desktop-extended, path: .core }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run build
+
+      - name: Install (Windows)
+        if: matrix.os == 'win32'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R Romboter/claude-desktop-extended -D release -p 'cdx-payload-*.zip*' -p cdx-patcher-x64.exe
+          zip=$(cygpath -w release/cdx-payload-*.zip)
+          release/cdx-patcher-x64.exe install "$(cygpath -w "$RUNNER_TEMP/inst")" "$zip"
+          mkdir "$RUNNER_TEMP/official"
+          cd "$RUNNER_TEMP"
+          /c/Windows/System32/tar.exe -xf inst/*.nupkg -C official --strip-components 2 lib/net45
+          npx --yes @electron/asar@3.4.1 extract official/resources/app.asar contents
+          echo "APP=$RUNNER_TEMP/inst/app/claude.exe" >> "$GITHUB_ENV"
+
+      - name: Install (Linux)
+        if: matrix.os == 'linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xauth gpg gpgv
+          bash .core/build/fetch-deb.sh "$RUNNER_TEMP/official"
+          gh release download -R Romboter/claude-desktop-extended -D release -p '*_amd64.deb'
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$RUNNER_TEMP"/official/*.deb
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ./release/*.deb
+          test -x /usr/lib/claude-desktop-extended/claude-desktop
+          npx --yes @electron/asar@3.4.1 extract /usr/lib/claude-desktop/resources/app.asar "$RUNNER_TEMP/contents"
+
+      - name: Check the patches
+        run: CDX_LOADER="$PWD/.core/loader/source.js" node scripts/check-patches.js "$RUNNER_TEMP/contents/.vite/build" --strict --json "results/${{ matrix.os }}-patches.json"
+
+      - name: Boot with every extension
+        run: |
+          if [ "${{ matrix.os }}" = linux ]; then
+            xvfb-run -a node scripts/boot-check.js /usr/bin/claude-desktop-extended results/linux-boot.json --no-sandbox --ozone-platform=x11
+          else
+            node scripts/boot-check.js "$(cygpath -w "$APP")" results/win32-boot.json
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: results-${{ matrix.os }}
+          path: results/*.json
+
+  report:
+    needs: [detect, check]
+    if: ${{ !cancelled() && needs.detect.outputs.run }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: results-*
+          path: results
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSIONS: ${{ needs.detect.outputs.versions }}
+        run: node scripts/report-issues.js results "$VERSIONS"
