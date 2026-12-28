@@ -87,6 +87,17 @@ Sources live in `extensions/<name>/`; the folder name equals the manifest `name`
 
 Publishing writes deterministic zips and `dist/index.json`. Upload `dist/*.zip` to the release `<tag>`, then copy `dist/index.json` over `index.json`.
 
+### New app releases
+
+The `upstream` workflow looks hourly for a new Claude Desktop. It checks every extension's patches and boots the app with all of them on, on Windows and Linux.
+
+| Label | Meaning |
+|---|---|
+| `upstream-break` | One issue per broken extension; it closes itself when the extension passes again |
+| `upstream-version` | A closed record of each tested version pair; delete one to test it again |
+
+CI is not signed in, so a pass does not prove that a page script still finds its buttons and panels. Check those by hand.
+
 ### Deprecating an extension
 
 Deprecate one when the app has the feature built in, or it is no longer maintained. A deprecated extension stays installable.

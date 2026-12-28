@@ -1,10 +1,9 @@
 # Tests, and every extension's patches against the newest official app. Lives here so it never blocks a core release.
+# New app releases are caught by upstream.yml.
 name: check
 on:
   push:
   pull_request:
-  schedule:
-    - cron: "17 6 * * *" # catches a new app release
   workflow_dispatch:
 permissions:
   contents: read
