@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Fixed: Stop Computer Use no longer matched Claude Desktop 19.39161 on Windows.
+
 ## 0.2.0
 
 - New actions: Cancel Quick write and Stop Computer Use.

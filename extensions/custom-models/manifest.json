@@ -1,7 +1,7 @@
 {
   "name": "custom-models",
   "title": "Custom models",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/custom-models",
   "platforms": ["win32", "linux"],
   "author": "Romboter",
@@ -113,7 +113,7 @@
     },
     {
       "target": "index.chunk-*.js",
-      "find": "(?<=,)(([\\w$]+)\\.type!==\"result\"\\|\\|\\2\\.subtype!==\"success\"\\|\\|\\2\\.is_error\\|\\|\\2\\.parent_tool_use_id\\|\\|([\\w$]+)\\(\\2\\)\\|\\|([\\w$]+)\\.isRunning\\|\\|\\4\\.query!==([\\w$]+)\\|\\|this\\.deps\\.remoteControlLifecycle\\(\\)\\.raiseOwedLapseNotice\\(\\4\\))",
+      "find": "(?<=,)(([\\w$]+)\\.type(?:!==\"result\"\\|\\||===\"result\"&&)\\2\\.subtype(?:!==\"success\"\\|\\||===\"success\"&&)!?\\2\\.is_error(?:\\|\\||&&)!?\\2\\.parent_tool_use_id(?:\\|\\||&&)!?([\\w$]+)\\(\\2\\)(?:\\|\\||&&)!?([\\w$]+)\\.isRunning(?:\\|\\||&&)\\4\\.query[!=]==([\\w$]+)(?:\\|\\||&&)this\\.deps\\.remoteControlLifecycle\\(\\)\\.raiseOwedLapseNotice\\(\\4\\))",
       "replace": "$2.type===\"result\"&&!$2.parent_tool_use_id&&!$3($2)&&$4.query===$5&&((globalThis.__cdxCustomModels&&globalThis.__cdxCustomModels.turnResult)||function(){})($4),$1",
       "count": 1
     },
