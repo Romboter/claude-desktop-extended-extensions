@@ -6,7 +6,7 @@ const BREAK = "upstream-break", TESTED = "upstream-version", PREFIX = "Broken by
 const EXPECTED = ["win32 patches", "win32 boot", "linux patches", "linux boot"];
 
 // -> [{ kind: "create"|"comment"|"close"|"record", ... }]
-function plan(results, open, versions, run = "") {
+function plan(results, open, versions, run = "", tested = []) {
   const have = new Set(results.map((r) => r.platform + " " + r.check));
   const complete = EXPECTED.every((k) => have.has(k));
   const broken = {}, general = results.some((r) => r.general.length);
@@ -29,7 +29,8 @@ function plan(results, open, versions, run = "") {
     if (i.title.startsWith(PREFIX) && !broken[name] && !general) actions.push({ kind: "close", number: i.number, body: `Passes against ${versions}. ${run}` });
   }
   const names = Object.keys(broken).sort();
-  actions.push({ kind: "record", title: "Tested " + versions, body: (names.length ? "Broken: " + names.join(", ") : "All extensions pass.") + " " + run });
+  const title = "Tested " + versions;
+  if (!tested.includes(title)) actions.push({ kind: "record", title, body: (names.length ? "Broken: " + names.join(", ") : "All extensions pass.") + " " + run });
   return actions;
 }
 
@@ -41,8 +42,9 @@ function main([dir, versions, flag]) {
   const results = (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }) : []).map(String).filter((f) => f.endsWith(".json"))
     .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
   const open = JSON.parse(gh("issue", "list", "--label", BREAK, "--state", "open", "--limit", "200", "--json", "number,title,body,comments"));
+  const tested = JSON.parse(gh("issue", "list", "--label", TESTED, "--state", "all", "--limit", "500", "--json", "title")).map((i) => i.title);
   const { GITHUB_SERVER_URL: s, GITHUB_REPOSITORY: repo, GITHUB_RUN_ID: id } = process.env;
-  const actions = plan(results, open, versions, id ? `Run: ${s}/${repo}/actions/runs/${id}` : "");
+  const actions = plan(results, open, versions, id ? `Run: ${s}/${repo}/actions/runs/${id}` : "", tested);
   if (!dry) for (const [label, color] of [[BREAK, "D73A4A"], [TESTED, "0E8A16"]]) gh("label", "create", label, "--color", color, "--force");
   for (const a of actions) {
     console.log(a.kind, a.number || a.title);

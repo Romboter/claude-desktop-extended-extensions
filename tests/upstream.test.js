@@ -26,4 +26,5 @@ assert.deepStrictEqual(kinds(plan(all({ a: ["no match"] }), [open("a", 7, "<!-- 
 assert.deepStrictEqual(kinds(plan(all(), [open("a", 7)], "v2")), [["close", 7], ["record", "Tested v2"]]);
 assert.deepStrictEqual(kinds(plan(all().slice(1), [open("a", 7)], "v2")), [], "a missing result closes nothing and is retried");
 assert.deepStrictEqual(kinds(plan(all({}, ["the app did not start"]), [open("a", 7)], "v2")), [["create", "Broken by upstream: whole app"], ["record", "Tested v2"]]);
+assert.deepStrictEqual(kinds(plan(all(), [open("a", 7)], "v2", "", ["Tested v2"])), [["close", 7]], "a rerun records nothing twice");
 console.log("ok upstream");
