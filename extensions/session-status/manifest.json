@@ -1,0 +1,59 @@
+{
+  "name": "session-status",
+  "title": "Session status",
+  "version": "0.1.0",
+  "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/session-status",
+  "description": "See each session's state in the sidebar, and color-code sessions.",
+  "details": "See at a glance which sessions are working, waiting, ready or failed, and give sessions colors.",
+  "author": "Romboter",
+  "tags": [
+    "Sidebar",
+    "Code"
+  ],
+  "page": "page.js",
+  "css": "page.css",
+  "live": true,
+  "probe": "typeof window.__cdxSessionStatusTeardown",
+  "options": {
+    "palette": "default",
+    "fillRow": false
+  },
+  "settings": [
+    {
+      "key": "palette",
+      "type": "choice",
+      "label": "Session colors",
+      "help": "The five colors you can give a session. A session keeps its place in the set when you switch.",
+      "default": "default",
+      "choices": [
+        {
+          "value": "default",
+          "label": "Default"
+        },
+        {
+          "value": "soft",
+          "label": "Soft"
+        },
+        {
+          "value": "vivid",
+          "label": "Vivid"
+        },
+        {
+          "value": "colorblind",
+          "label": "Colorblind-friendly"
+        },
+        {
+          "value": "theme",
+          "label": "Follow theme"
+        }
+      ]
+    },
+    {
+      "key": "fillRow",
+      "type": "switch",
+      "label": "Color the whole row",
+      "help": "Tint the whole session row with its color, not only the stripe at its start.",
+      "default": false
+    }
+  ]
+}

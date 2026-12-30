@@ -1,14 +1,13 @@
-import { fiberOf } from "../../shared/react-fiber.js";
 import { sidebarMenu } from "../../shared/sidebar-menu.js";
+import { sessionState } from "../../shared/session-state.js";
 /*
- * usage_status_page.js - page half of "Usage and session status" (Windows
+ * usage_status_page.js - page half of "Usage status" (Windows
  * build), injected by the cdx loader into claude.ai pages.
  *
  * Ported from UI+ for Claude (MIT, (c) Lukas van Uden,
  * https://github.com/LukasvanUden/ui-plus-for-claude, Extension/widget.js):
- * plan usage with pace in the sidebar and Claude's usage popover, a state
- * badge on each session, the session's context in the popover and per-session
- * colors. Runs in the page's own world, so React fibers are readable here.
+ * plan usage with pace in the sidebar and Claude's usage popover, and the
+ * open session's context. State badges and colors are in session-status.
  *
  * Reads var __CDX_OPTS = { enabled } (prepended by the loader).
  * Idempotent: every run first calls window.__cdxUsageStatusTeardown() of the
@@ -39,13 +38,10 @@ import { sidebarMenu } from "../../shared/sidebar-menu.js";
       over: (d) => d + '% over pace',
       under: (d) => d + '% under pace',
       onPace: 'On pace',
-      badges: { awaiting: 'Waiting', ready: 'Ready', error: 'Error' },
       context: 'Context',
       used: (percent) => percent + ' used',
       compact: 'Compact session',
       showRail: 'Show session rail',
-      color: 'Color',
-      noColor: 'No color',
     },
     de: {
       title: 'Nutzung',
@@ -56,13 +52,10 @@ import { sidebarMenu } from "../../shared/sidebar-menu.js";
       over: (d) => d + ' % \u00fcber Plan',
       under: (d) => d + ' % unter Plan',
       onPace: 'Im Plan',
-      badges: { awaiting: 'Wartet', ready: 'Fertig', error: 'Fehler' },
       context: 'Kontext',
       used: (percent) => percent + ' genutzt',
       compact: 'Sitzung komprimieren',
       showRail: 'Sitzungsleiste anzeigen',
-      color: 'Farbe',
-      noColor: 'Keine Farbe',
     },
   };
 
@@ -767,213 +760,23 @@ import { sidebarMenu } from "../../shared/sidebar-menu.js";
     if (action.disabled !== disabled) action.disabled = disabled;
   }
 
-  // Sessions ----------------------------------------------------------------
+  // Open session --------------------------------------------------------------
 
-  // Claude shows a session's state in its sidebar row in one of several
-  // ways, depending on the version: a .status-dot named by data-kind (in the
-  // icon's corner or at the end of the row), data-attention on the title, or
-  // a status icon for errors and browsing. Each session row gets
-  // data-up-session with that state; widget.css puts a gear in place of the
-  // icon of active rows, turning while Claude works, and hides the icon of
-  // the others. Rows without an icon, such as side sessions nested under the
-  // session that started them, get the gear before their title.
-  // data-up-badge names what an active row needs.
-  const DOT_KINDS = { running: 'running', clay: 'running', awaiting: 'awaiting', ready: 'ready', unread: 'ready', error: 'error' };
-  const ATTENTION = { working: 'running', waiting: 'awaiting', unread: 'ready' };
-  const AWAITING_LABEL = /await|input|answer|wartet|eingabe|antwort/i;
-  // In the tab-style sidebar rows (Claude 4.23118 and later) the state is a
-  // [data-cds="Pulse"] dot colored by the state: muted while working (with
-  // .df-tab-dot-running), warning for awaiting, accent for unread.
-  const PULSE_COLORS = [['--cds-text-muted', 'running'], ['--cds-fill-warning', 'awaiting'], ['--cds-fill-accent', 'ready']];
-
-  function sessionState(row) {
-    // Newer Claude: a screen-reader label in the title, e.g. " Running".
-    const label = row.querySelector('[data-session-status]')?.textContent.trim();
-    if (label) {
-      if (/run|work/i.test(label)) return 'running';
-      if (AWAITING_LABEL.test(label)) return 'awaiting';
-      if (/error|fail/i.test(label)) return 'error';
-      return 'ready';
-    }
-    const dot = DOT_KINDS[row.querySelector('.status-dot[data-kind]')?.dataset.kind];
-    if (dot) return dot;
-    const attention = ATTENTION[row.querySelector('[data-attention]')?.dataset.attention];
-    if (attention) return attention;
-    for (const pulse of row.querySelectorAll('[data-cds="Pulse"]')) {
-      if (pulse.classList.contains('df-tab-dot-running')) return 'running';
-      const style = pulse.getAttribute('style') ?? '';
-      const state = PULSE_COLORS.find(([color]) => style.includes(color))?.[1];
-      if (state) return state;
-    }
-    if (row.querySelector('.df-leading-slot .absolute > [data-cds="Icon"]')) return 'error';
-    for (const status of row.querySelectorAll('[role="status"][aria-label]')) {
-      const icon = status.querySelector('[data-cds="Icon"]');
-      if (!icon) continue;
-      if (/animate-pulse/.test(icon.getAttribute('class'))) return 'running';
-      return AWAITING_LABEL.test(status.getAttribute('aria-label')) ? 'awaiting' : 'error';
-    }
-    return null;
-  }
-
-  // Some Claude versions (Claude for Windows 4.4212, for one) show when a
-  // session works but never mark a finished one as unread. When a session
-  // goes from working to idle while it isn't the open one, UI+ marks it
-  // Ready itself, until it is opened. Kept in sessionStorage, so it survives
-  // reloads but not a Claude restart.
-  const READY_KEY = 'usage-pace:inferred-ready';
-  const lastState = new Map();
-  let inferred;
-  try { inferred = new Set(JSON.parse(sessionStorage.getItem(READY_KEY) || '[]')); } catch { inferred = new Set(); }
-  function saveInferred() {
-    try { sessionStorage.setItem(READY_KEY, JSON.stringify([...inferred])); } catch {}
-  }
-
-  function inferReady(main, state) {
-    const key = main.closest('[data-row-key]')?.dataset.rowKey;
-    if (!key) return state;
-    const open = main.getAttribute('aria-current') === 'page' || main.dataset.selected === 'focused';
-    const before = lastState.get(key);
-    lastState.set(key, state);
-    let changed = false;
-    if (state || open) {
-      // Claude marks it itself, or it's in front of you: nothing to infer.
-      changed = inferred.delete(key);
-    } else if (before === 'running') {
-      inferred.add(key);
-      changed = true;
-    }
-    if (changed) saveInferred();
-    return state ?? (inferred.has(key) ? 'ready' : null);
-  }
-
-  function setAttribute(node, name, value) {
-    if (value === null) node.removeAttribute(name);
-    else if (node.getAttribute(name) !== value) node.setAttribute(name, value);
-  }
-
-  function markSessions() {
-    const scope = document.querySelector('.dframe-nav-scroll');
-    for (const row of document.querySelectorAll('[data-up-session]')) {
-      if (!scope?.contains(row)) {
-        row.removeAttribute('data-up-session');
-        row.removeAttribute('data-up-badge');
-      }
-    }
-    if (!scope) return;
-    const badges = strings().badges;
-    // Session rows: rows of the sidebar other than its navigation, with an
-    // icon or a title in its place.
-    for (const main of scope.querySelectorAll('[data-row-main-button]:not([data-row-nav])')) {
-      if (!main.querySelector(':is(.df-leading-slot, [data-row-label="iconless"])')) continue;
-      const state = inferReady(main, sessionState(main.closest('[data-row]') ?? main));
-      setAttribute(main, 'data-up-session', state ?? 'idle');
-      setAttribute(main, 'data-up-badge', badges[state] ?? null);
-      if (main.getAttribute('aria-current') === 'page' || main.dataset.selected === 'focused') {
-        const key = main.closest('[data-row-key]')?.dataset.rowKey ?? '';
-        if (key.startsWith('code:')) noteOpenState(key.slice(5), state ?? 'idle');
-      }
-    }
-  }
-
-  // Session colors ----------------------------------------------------------
-
-  // Right-click a session (or its "..." button) and pick a color in Claude's
-  // own menu; it shows as a stripe and tint on the row. Saved per session title.
-  const COLORS = ['pink', 'purple', 'red', 'orange', 'teal']; // theme-card order; the hues come from the theme (usage_status.css)
-  let sessionColors = {};
-  try {
-    sessionColors = JSON.parse(stored('colors') || '{}');
-  } catch {}
-  // The old yellow slot is gone: show it as orange, and drop any other unknown name.
-  for (const [id, color] of Object.entries(sessionColors)) {
-    if (color === 'yellow') sessionColors[id] = 'orange';
-    else if (!COLORS.includes(color)) delete sessionColors[id];
-  }
-  let menuFor = null;
-
-  // The session id, read from the row's React fiber (this script runs in the
-  // page's own world). Without it the title stands in: renaming then drops the
-  // color, and two sessions with one title share one.
-  const rowTitle = (row) => row.querySelector('[data-row-label]')?.textContent.trim() || null;
-  function fiberId(row) {
-    for (let fiber = fiberOf(row), depth = 0; fiber && depth < 8; fiber = fiber.return, depth++) {
-      const id = fiber.memoizedProps?.conversationUuid;
-      if (id) return String(id);
-    }
-    return null;
-  }
-  const sessionId = (row) => fiberId(row) || rowTitle(row);
-
-  function applyColors() {
-    const scope = document.querySelector('.dframe-nav-scroll');
-    if (!scope) return;
-    for (const row of scope.querySelectorAll('[data-row]')) {
-      const color = sessionColors[sessionId(row)] ?? sessionColors[rowTitle(row)];
-      setAttribute(row, 'data-up-color', COLORS.includes(color) ? color : null);
-    }
-  }
-
-  function setSessionColor(id, color) {
-    if (color) sessionColors[id] = color;
-    else delete sessionColors[id];
-    store('colors', JSON.stringify(sessionColors));
-    applyColors();
-  }
-
-  // Remember which row a menu is about to open for.
-  function noteRow(event) {
-    const row = event.target.closest?.('.dframe-nav-scroll [data-row]');
-    const id = row && sessionId(row);
-    menuFor = id ? { id, at: Date.now() } : null;
-  }
-  const listen = { capture: true, signal: stop.signal };
-  document.addEventListener('contextmenu', noteRow, listen);
-  document.addEventListener('pointerdown', (event) => event.target.closest?.('[data-row-action]') && noteRow(event), listen);
-
-  function enhanceMenu() {
-    if (!menuFor || Date.now() - menuFor.at > 1500) return;
-    // The session menu is the one with a Rename item; its items sit in a scroll container.
-    const scroll = document.querySelector('[data-testid="rename-session-trigger"]')?.closest('[data-cds-sheet-scroll]');
-    if (!scroll || scroll.hasAttribute('data-up-menu')) return;
-    const menu = scroll.closest('[role="menu"]') ?? scroll;
-    scroll.setAttribute('data-up-menu', '');
-    const { id } = menuFor;
-    const current = sessionColors[id];
-    const box = element('div', 'up-swatches');
-    box.append(element('span', 'up-swatches-label', strings().color));
-    const pick = (color) => {
-      setSessionColor(id, color);
-      for (const target of [document.activeElement, menu]) target?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    };
-    for (const name of ['', ...COLORS]) {
-      const swatch = element('button', 'up-swatch' + (name === (current ?? '') ? ' up-swatch-on' : ''));
-      swatch.type = 'button';
-      // No tooltip: the dot shows the color. The name is its position, in the same order as the theme cards.
-      swatch.setAttribute('aria-label', name ? `${strings().color} ${COLORS.indexOf(name) + 1}` : strings().noColor);
-      if (name) swatch.setAttribute('data-up-color', name);
-      else swatch.classList.add('up-swatch-none');
-      swatch.addEventListener('click', (event) => {
-        event.stopPropagation();
-        pick(name || null);
-      });
-      box.append(swatch);
-    }
-    // Before the last separator, which sets Archive and Delete apart.
-    const separators = scroll.querySelectorAll(':scope > [role="separator"]');
-    const last = separators[separators.length - 1];
-    if (last) last.before(last.cloneNode(true), box);
-    else scroll.append(box);
+  // The context is asked for again when the open session changes or its turn ends.
+  function noteOpenSession() {
+    const id = openSessionId();
+    if (!id) return;
+    const main = document.querySelector('.dframe-nav-scroll [data-row-key="code:' + CSS.escape(id) + '"] [data-row-main-button]');
+    if (main) noteOpenState(id, sessionState(main.closest('[data-row]') ?? main) ?? 'idle');
   }
 
   let marking = null;
 
-  function scheduleMarkSessions() {
+  function scheduleOpenSession() {
     marking ??= requestAnimationFrame(() => {
       marking = null;
       if (stopped) return;
-      markSessions();
-      applyColors();
-      enhanceMenu();
+      noteOpenSession();
       if (ctxApi.id !== openSessionId()) refreshContext();
     });
   }
@@ -989,7 +792,7 @@ import { sidebarMenu } from "../../shared/sidebar-menu.js";
     if (view) renderSidebar();
     place();
     enhancePopover();
-    markSessions();
+    noteOpenSession();
     if (ctxApi.id !== openSessionId()) refreshContext();
   }
 
@@ -1081,7 +884,7 @@ import { sidebarMenu } from "../../shared/sidebar-menu.js";
   observe(() => {
     enhancePopover();
     if (view) syncSidebarContext();
-    scheduleMarkSessions();
+    scheduleOpenSession();
     if (scheduled) return;
     scheduled = setTimeout(() => {
       scheduled = null;
@@ -1097,7 +900,7 @@ import { sidebarMenu } from "../../shared/sidebar-menu.js";
     if (view) syncSidebarContext();
   }, document.body, { subtree: true, characterData: true, attributeFilter: ['data-rail-context-pct', 'disabled'] });
   // A row's state changes in place too.
-  observe(scheduleMarkSessions, document.body, { subtree: true, attributeFilter: ['data-kind', 'data-attention', 'aria-label', 'aria-current', 'data-selected'] });
+  observe(scheduleOpenSession, document.body, { subtree: true, attributeFilter: ['data-kind', 'data-attention', 'aria-label', 'aria-current', 'data-selected'] });
 
   // Follow Claude's language setting right away.
   observe(render, document.documentElement, { attributes: true, attributeFilter: ['lang'] });
@@ -1125,11 +928,7 @@ import { sidebarMenu } from "../../shared/sidebar-menu.js";
     if (marking !== null) cancelAnimationFrame(marking);
     widget?.remove();
     menu.remove();
-    document.querySelectorAll('.up-context, .up-popover-pace, .up-time, .up-swatches').forEach((node) => node.remove());
-    document.querySelectorAll('[data-up-menu]').forEach((node) => node.removeAttribute('data-up-menu'));
-    for (const name of ['data-up-session', 'data-up-badge', 'data-up-color']) {
-      document.querySelectorAll('[' + name + ']').forEach((node) => node.removeAttribute(name));
-    }
+    document.querySelectorAll('.up-context, .up-popover-pace, .up-time').forEach((node) => node.remove());
     window.__cdxUsageStatusTeardown = null;
   };
   refresh();
