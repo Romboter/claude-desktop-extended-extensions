@@ -1,7 +1,7 @@
 {
   "name": "autofix-extras",
   "title": "Auto-fix extras",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/autofix-extras",
   "author": "Romboter",
   "description": "Extend Auto-fix: trust more PR authors and get told about merge-ready PRs.",
@@ -47,8 +47,8 @@
     },
     {
       "target": "index.chunk-*.js",
-      "find": "ownCreate:await this\\.getGhLogin\\(([\\w$]+)\\)\\.then\\(\\(([\\w$]+)=>\\2===null\\?void 0:([\\w$]+)\\(([\\w$]+),\\2\\)\\)\\)",
-      "replace": "ownCreate:await this.getGhLogin($1).then(($2=>$2===null?void 0:$3($4,$2)||globalThis.__cdxAf?.author($4.user?.login,$1??\"github.com\")===true))",
+      "find": "ownCreate:await this\\.getGhLogin\\(([\\w$]+)\\)\\.then\\(\\(?([\\w$]+)=>\\2===null\\?void 0:([\\w$]+)\\(([\\w$]+),\\2\\)\\)?\\)",
+      "replace": "ownCreate:await this.getGhLogin($1).then($2=>$2===null?void 0:$3($4,$2)||globalThis.__cdxAf?.author($4.user?.login,$1??\"github.com\")===true)",
       "count": 1
     },
     {

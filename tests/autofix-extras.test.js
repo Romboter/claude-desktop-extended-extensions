@@ -43,6 +43,11 @@ assert(patched.completed.startsWith("handleTurnCompleted(t,n){try{globalThis.__c
 assert(patched.dropped.startsWith("handleSendsDroppedUnsent(t,n,r){try{globalThis.__cdxAf?.dropped(this,t,n,r)}catch(__cdxE){}try{"));
 assert(patched.emit.includes('this.deps.emit("turnCompleted",i,o.userMessageUuid))'));
 
+// app 20.10192 minifies the arrow without its extra parentheses
+const bare = "async byNumber(t,pr){return{ownCreate:await this.getGhLogin(t).then(v=>v===null?void 0:mine(pr,v))}}";
+assert.strictEqual((bare.match(rx(P[2])) || []).length, 1, "bare arrow");
+parse("byNum", bare.replace(rx(P[2]), P[2].replace));
+
 // 3. the real chunks, when the scratch copy exists: one match per patch, a patched chunk still compiles when the original does
 const real = (process.env.CDX_SAMPLES || "samples") + "/app19/app.asar.contents/.vite/build";
 if (fs.existsSync(real)) {

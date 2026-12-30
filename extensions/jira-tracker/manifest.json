@@ -1,7 +1,7 @@
 {
   "name": "jira-tracker",
   "title": "Jira tickets",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/jira-tracker",
   "author": "Romboter",
   "description": "Jira Cloud: browse your tickets and start a Code session from one.",
@@ -35,7 +35,7 @@
     },
     {
       "target": "index.chunk-*.js",
-      "find": "(function ([\\w$]+)\\(([\\w$]+)\\)\\{return ([\\w$]+)\\.add\\(\\3\\),\\(\\)=>\\{\\4\\.delete\\(\\3\\)\\}\\})(?=function [\\w$]+\\([\\w$]+\\)\\{for\\(let [\\w$]+ of\\[\\.\\.\\.\\4\\]\\)try\\{[\\w$]+\\([\\w$]+\\)\\}catch\\([\\w$]+\\)\\{[\\w$]+\\.warn\\(\"\\[windowMount\\] native-view-attached)",
+      "find": "(function ([\\w$]+)\\(([\\w$]+)\\)\\{return (?:([\\w$]+)\\.add\\(\\3\\),\\(\\)=>\\{\\4\\.delete\\(\\3\\)\\}|[\\w$]+\\(([\\w$]+),\\3\\))\\})(?=function [\\w$]+\\([\\w$]+\\)\\{(?:for\\(let [\\w$]+ of\\[\\.\\.\\.\\4\\5\\]\\)try\\{[\\w$]+\\([\\w$]+\\)\\}catch\\([\\w$]+\\)\\{|[\\w$]+\\(\\[\\.\\.\\.\\4\\5\\],\\[[\\w$]+\\],[\\w$]+=>)[\\w$]+\\.warn\\(\"\\[windowMount\\] native-view-attached)",
       "replace": "$1globalThis.__cdxJiraOnNativeViewAttached=$2;",
       "count": 1
     },

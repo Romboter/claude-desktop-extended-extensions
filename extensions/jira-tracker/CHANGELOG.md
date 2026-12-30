@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7
+
+- Fits app 20.10192.0.
+
 ## 0.1.6
 Sidebar rows that show a shortcut hint (such as Search, Ctrl+K) are read by their label alone.
 
