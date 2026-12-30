@@ -30,7 +30,7 @@ module.exports = function createSeeds(deps) {
           let o; try { o = JSON.parse(line); } catch (ignored) { continue; } // the cut first line, say
           const at = Date.parse(o.timestamp);
           if (o.type === "assistant" && !o.isSidechain && o.message && total(o.message.usage) > 0 && at > 0) {
-            call = { usage: o.message.usage, at, startedAt: undefined, rid: o.requestId };
+            call = { usage: o.message.usage, model: o.message.model, at, startedAt: undefined, rid: o.requestId };
           }
         } else if (line.includes('"type":"api-request"')) {
           let o; try { o = JSON.parse(line); } catch (ignored) { break; }
@@ -60,7 +60,8 @@ module.exports = function createSeeds(deps) {
   }
 
   // The calls of the sessions whose record is `only` (one id) or any non-archived one (null).
-  function calls(only) {
+  // `anyAge`: also a session that has sat idle for weeks (the cold-send warning needs its context).
+  function calls(only, anyAge) {
     const out = [];
     try {
       const root = path.join(deps.userData, "claude-code-sessions"), now = deps.now();
@@ -72,9 +73,9 @@ module.exports = function createSeeds(deps) {
             const cli = rec.lastAssistantCliSessionId || rec.cliSessionId;
             if (rec.isArchived || typeof rec.sessionId !== "string" || typeof cli !== "string") continue;
             const jsonl = transcript(rec.cwd, cli);
-            if (!jsonl || now - fs.statSync(jsonl).mtimeMs > RECENT) continue; // the session's own file is rarely rewritten
+            if (!jsonl || (!anyAge && now - fs.statSync(jsonl).mtimeMs > RECENT)) continue; // the session's own file is rarely rewritten
             const call = lastCall(jsonl);
-            if (call && now - call.at < OLD) out.push({ id: rec.sessionId, usage: call.usage, end: call.at, at: call.startedAt ?? call.at });
+            if (call && (anyAge || now - call.at < OLD)) out.push({ id: rec.sessionId, usage: call.usage, model: call.model, end: call.at, at: call.startedAt ?? call.at });
           } catch (ignored) {}
         }
       }
@@ -83,5 +84,5 @@ module.exports = function createSeeds(deps) {
   }
 
   // `at` is the moment the cache clock started: the request's start when the transcript has it.
-  return { load: () => calls(null), one: id => calls(id)[0] };
+  return { load: () => calls(null), one: id => calls(id)[0], last: id => calls(id, true)[0] };
 };

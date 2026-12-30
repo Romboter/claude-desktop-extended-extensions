@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- New setting, off by default: warn before sending into an expired cache when rebuilding it costs more than your limit. Cancel keeps the message in the box.
+- The cost cap uses each model's current cache read price, so newer models get more pokes under the same cap.
+
 ## 0.3.0
 
 - Keep-alive turns fold into one "cache keep-alive" line in the chat. Click it to see them.
