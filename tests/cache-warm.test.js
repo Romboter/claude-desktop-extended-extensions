@@ -68,6 +68,13 @@ const usage5m = { input_tokens: 5, cache_read_input_tokens: 90000, cache_creatio
   let seen = false;
   for (let i = 0; i < 20 && !seen; i++) { await r.advance(5 * MIN); if (r.pokes.length > i + 1) r.w.turnEnded("s", usage5m, r.pokes[r.pokes.length - 1][1]); seen = r.logs.some((l) => l.includes("skip(cost-cap)")); }
   assert(seen, "cost cap reached");
+  // the cache read rate follows the session's model (learned from the transcript): cheaper reads, more pokes under one cap
+  const pokesFor = async (model) => {
+    const g = rig(); g.w.turnEnded("s", usage5m, "real"); g.w.refine("s", usage5m, g.now(), model);
+    for (let i = 0; i < 60; i++) { const n = g.pokes.length; await g.advance(4 * MIN); if (g.pokes.length === n) break; g.w.turnEnded("s", usage5m, g.pokes[n][1]); }
+    return g.pokes.length;
+  };
+  assert.deepStrictEqual([await pokesFor(undefined), await pokesFor("claude-opus-5-6"), await pokesFor("claude-fable-5-2")], [11, 19, 32]);
   // time cap: hours=1 on a 1h session stops the second poke
   r = rig({ hours: 1 }); r.w.turnEnded("s", usage1h, "real");
   await r.advance(56 * MIN); assert.strictEqual(r.pokes.length, 1);

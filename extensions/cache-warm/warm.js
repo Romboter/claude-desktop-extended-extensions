@@ -2,13 +2,16 @@
 // The policy of the
 // cache warmer. One timer per session, armed when a turn ends, sends one tiny turn shortly before
 // the prompt cache would lapse. Everything it touches comes in through `deps`.
-// Cost units (ponytail: fixed ratios of the base input price, so poke and rewrite compare in the
-// same unit with no price table; revisit if the rates change): poke = context x 0.1, rewrite =
-// context x 1.25 (5m) or x 2 (1h), context = input + cache read + cache write of the last usage.
+// Cost units (ponytail: ratios of the base input price, so poke and rewrite compare in the same
+// unit; revisit if the rates change): poke = context x the model's cache read rate (POKE below),
+// rewrite = context x 1.25 (5m) or x 2 (1h), context = input + cache read + cache write of the last usage.
 module.exports = function createCacheWarm(deps) {
   const MIN = 60000, HOUR = 3600000;
   const TTL = { "5m": 5 * MIN, "1h": HOUR }, MARGIN = { "5m": MIN, "1h": 5 * MIN };
-  const REWRITE = { "5m": 1.25, "1h": 2 }, POKE = 0.1, MIN_LEAD = 30000;
+  const REWRITE = { "5m": 1.25, "1h": 2 }, MIN_LEAD = 30000;
+  // Cache read rate by model, from platform.claude.com/docs/en/build-with-claude/prompt-caching.
+  // An unknown model gets the standard 0.1, the dearest, so warming stops early rather than late.
+  const POKE = m => /(fable|mythos)-5-[12]/.test(m) ? 0.025 : /(opus|sonnet)-5-[56]/.test(m) ? 0.05 : 0.1;
   const sessions = new Map();
 
   const notify = () => { try { deps.changed?.(); } catch (ignored) {} };
@@ -42,7 +45,7 @@ module.exports = function createCacheWarm(deps) {
     const cfg = deps.config(), now = deps.now();
     if (!cfg.enabled) { api.stopAll(); return; }
     if (off(id)) return; // switched off for this session: its record stays for the display
-    const pokeCost = st.context * POKE, limit = cfg.rewrites * st.context * REWRITE[st.ttl];
+    const pokeCost = st.context * POKE(st.model), limit = cfg.rewrites * st.context * REWRITE[st.ttl];
     if (now > st.expiresAt) return say(id, "skip(cold)", st);
     if (st.expiresAt - now < MIN_LEAD) return say(id, "skip(late)", st);
     if (now - st.lastRealAt > cfg.hours * HOUR) return say(id, "skip(time-cap)", st);
@@ -60,9 +63,9 @@ module.exports = function createCacheWarm(deps) {
     turnEnded(id, usage, uuid) { try { ended(id, usage, uuid); } finally { notify(); } },
     // After a restart: the last real API call of a session, read from its transcript (`at` = when
     // it finished). Same path as a turn end, with that moment as "now". A live record wins.
-    seed(id, usage, at) {
+    seed(id, usage, at, model) {
       if (sessions.has(id)) return;
-      try { ended(id, usage, undefined, at); } finally { notify(); }
+      try { ended(id, usage, undefined, at); const st = sessions.get(id); if (st) st.model = model; } finally { notify(); }
     },
     // Per-session switch: off stops the timer, on re-arms it while the cache still lives.
     setOff(id, isOff) {
@@ -76,10 +79,11 @@ module.exports = function createCacheWarm(deps) {
     // The cache lifetime counts from the START of the request, but a turn end only says when it
     // finished. A moment later the transcript's call (its start time) corrects the expiry, earlier
     // only, and only if it is the same call (same read and write counts as the record).
-    refine(id, usage, startedAt) {
+    refine(id, usage, startedAt, model) {
       const st = sessions.get(id);
       if (!st || st.expiresAt === undefined || !TTL[st.ttl] || !(startedAt > 0)) return;
       if (((usage && usage.cache_read_input_tokens) || 0) !== st.read || ((usage && usage.cache_creation_input_tokens) || 0) !== st.write) return;
+      if (model) st.model = model;
       const expiry = startedAt + TTL[st.ttl];
       if (!(expiry < st.expiresAt)) return;
       st.expiresAt = expiry;
@@ -121,7 +125,7 @@ module.exports = function createCacheWarm(deps) {
       st.ttl = st.tier || (TTL[cfg.ttlEnv] ? cfg.ttlEnv : undefined);
       if (!st.ttl) { st.ttl = "?"; say(id, "skip(no-tier)", st); return; }
       if (isPoke) {
-        st.spent += st.read * POKE + st.write * REWRITE[st.ttl]; // what the poke really cost
+        st.spent += st.read * POKE(st.model) + st.write * REWRITE[st.ttl]; // what the poke really cost
         if (st.read === 0) { say(id, "skip(cold)", st); return; } // it missed the cache: stop the chain
       }
       if (st.read === 0 && st.write === 0) { say(id, "skip(cold)", st); return; }

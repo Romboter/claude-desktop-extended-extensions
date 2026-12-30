@@ -1,7 +1,7 @@
 {
   "name": "cache-warm",
   "title": "Cache warm",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/cache-warm",
   "author": "Romboter",
   "description": "Keep the prompt cache warm while you're away. Uses some of your plan, within limits.",
@@ -17,7 +17,9 @@
   "probe": "typeof window.__cdxCacheWarm",
   "options": {
     "hours": 3,
-    "rewrites": 1
+    "rewrites": 1,
+    "warnCold": false,
+    "warnAbove": 100000
   },
   "settings": [
     {
@@ -33,10 +35,26 @@
       "key": "rewrites",
       "type": "number",
       "label": "Spend at most this many cache rewrites on pokes",
-      "help": "Each poke costs about a tenth of a cold rewrite. Warming stops for a session once its pokes since your last message would exceed this. 0 = no cost cap.",
+      "help": "Each poke costs a few percent of a cold rewrite. Warming stops for a session once its pokes since your last message would exceed this. 0 = no cost cap.",
       "min": 0,
       "max": 20,
       "default": 1
+    },
+    {
+      "key": "warnCold",
+      "type": "switch",
+      "label": "Warn before a costly cold send",
+      "help": "Asks first when your message would rebuild an expired (or unknown) cache for more than the limit below.",
+      "default": false
+    },
+    {
+      "key": "warnAbove",
+      "type": "number",
+      "label": "Warn above this cost in tokens",
+      "help": "The cache rebuild, counted as input tokens: a 100k context costs about 125k to 200k.",
+      "min": 0,
+      "max": 10000000,
+      "default": 100000
     }
   ],
   "patches": [
