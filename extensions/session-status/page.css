@@ -1,0 +1,91 @@
+/* Session state badges and colors. Ported from UI+ for Claude
+   (MIT, (c) Lukas van Uden, https://github.com/LukasvanUden/ui-plus-for-claude). */
+
+/* Sessions in the sidebar: in place of the icon of an active row, a spinner
+   while Claude works and a dot in the state color when the session waits, is
+   ready or failed. Idle rows keep Claude's own icon. Rows without an icon,
+   such as side sessions nested under the session that started them, get the
+   mark before their title, on the same line: Claude's title is a block as
+   wide as the row. Claude's own status marks give way to these. */
+[data-up-session] .df-leading-slot { position: relative; }
+[data-up-session]:not([data-up-session="idle"]) .df-leading-slot > * { visibility: hidden; }
+[data-up-session]:not([data-up-session="idle"]) .df-leading-slot::before { position: absolute; inset: 0; margin: auto; }
+[data-up-session]:not([data-up-session="idle"]) [data-row-label="iconless"] { display: flex; align-items: center; }
+[data-up-session]:not([data-up-session="idle"]) [data-row-label="iconless"] > * { min-width: 0; }
+[data-up-session]:not([data-up-session="idle"]) [data-row-label="iconless"]::before { flex: none; margin-inline-end: var(--df-row-gap, 8px); }
+[data-up-session]:not([data-up-session="idle"]) :is(.df-leading-slot, [data-row-label="iconless"])::before {
+  content: ''; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; background: var(--up-state);
+}
+[data-up-session="running"] :is(.df-leading-slot, [data-row-label="iconless"])::before {
+  width: 12px; height: 12px; background: none; border: 2px solid var(--cds-text-primary, currentColor); border-top-color: transparent; animation: up-spin 1s linear infinite;
+}
+/* On an active row, Claude's mark at its end shows the state the badge now
+   shows, drawn as a .status-dot or as a plain colored dot. Claude wraps the
+   row's link, so its decoration is no sibling of it. */
+[data-up-session]:not([data-up-session="idle"]) .df-tail-mark,
+[data-row]:has([data-up-session]:not([data-up-session="idle"])) [data-row-decoration] { display: none; }
+:is([data-up-session]:not([data-up-session="idle"]), [data-row]:has([data-up-session]:not([data-up-session="idle"]))) :is(.status-dot, [data-cds="Pulse"]) { visibility: hidden; }
+/* Newer rows add their own dot beside the link. */
+[data-row]:has([data-up-session]:not([data-up-session="idle"])) > .sb-dot { visibility: hidden; }
+[data-up-session="awaiting"] { --up-state: hsl(var(--warning-100, 33 75% 55%)); }
+[data-up-session="ready"] { --up-state: var(--cds-fill-accent, #2a78d6); }
+[data-up-session="error"] { --up-state: var(--cds-fill-danger, #e5484d); }
+[data-up-badge]::after {
+  content: attr(data-up-badge); flex-shrink: 0; margin-inline-start: 6px; padding: 1px 7px; border-radius: 99px;
+  font-size: 11px; font-weight: 500; line-height: 16px; white-space: nowrap;
+  color: color-mix(in srgb, var(--up-state) 65%, var(--cds-text-primary, currentColor)); background: color-mix(in srgb, var(--up-state) 16%, transparent);
+}
+/* Claude's row buttons appear at the end of the row on hover. */
+[data-row]:is(:hover, [data-menu-open], :has(:focus-visible)) [data-up-badge]::after { visibility: hidden; }
+/* The spinner shows a session at work, so its title stays plain: no shimmer,
+   neither the fallback gradient nor the composited clone on top. */
+[data-up-session] [data-cds="ShimmerText"] { -webkit-text-fill-color: currentColor !important; background: none !important; animation: none !important; }
+[data-up-session] [data-cds-shimmer-clone] { display: none !important; }
+@keyframes up-spin { to { transform: rotate(360deg); } }
+/* Without motion the ring stays open, which still sets it apart from a dot. */
+@media (prefers-reduced-motion: reduce) { [data-up-session="running"] :is(.df-leading-slot, [data-row-label="iconless"])::before { animation: none; } }
+[data-reduce-motion="true"] [data-up-session="running"] :is(.df-leading-slot, [data-row-label="iconless"])::before { animation: none; }
+
+
+/* Session colors. Five slots; the palette decides what each looks like. A color
+   is a fixed hue (--up-h) at a lightness that is raised on dark, with its
+   strength taken from the theme's accent within limits. */
+:root { --up-l: .51; --up-lift: .24; --up-min: .15; --up-max: .17; }
+:root[data-up-palette="soft"] { --up-l: .66; --up-lift: .17; --up-min: .08; --up-max: .09; }
+:root[data-up-palette="vivid"] { --up-l: .55; --up-lift: .2; --up-min: .2; --up-max: .23; }
+:where([data-mode="dark"], .darkTheme) { --up-dark: 1; }
+:where([data-mode="light"]) { --up-dark: 0; }
+[data-up-color="1"] { --up-h: 355; }
+[data-up-color="2"] { --up-h: 295; }
+[data-up-color="3"] { --up-h: 245; }
+[data-up-color="4"] { --up-h: 130; }
+[data-up-color="5"] { --up-h: 185; }
+:is([data-row], .up-swatch)[data-up-color] {
+  --up-c: oklch(from hsl(var(--accent-brand, 15 54% 51%)) calc(var(--up-l) + var(--up-dark, 0) * var(--up-lift)) clamp(var(--up-min), c, var(--up-max)) var(--up-h));
+}
+/* Okabe-Ito, made to stay distinct with color blindness */
+:root[data-up-palette="colorblind"] :is([data-row], .up-swatch)[data-up-color="1"] { --up-c: #cc79a7; }
+:root[data-up-palette="colorblind"] :is([data-row], .up-swatch)[data-up-color="2"] { --up-c: #d55e00; }
+:root[data-up-palette="colorblind"] :is([data-row], .up-swatch)[data-up-color="3"] { --up-c: #0072b2; }
+:root[data-up-palette="colorblind"] :is([data-row], .up-swatch)[data-up-color="4"] { --up-c: #e69f00; }
+:root[data-up-palette="colorblind"] :is([data-row], .up-swatch)[data-up-color="5"] { --up-c: #009e73; }
+/* The theme's own five, which may look alike or like a state badge */
+:root[data-up-palette="theme"] :is([data-row], .up-swatch)[data-up-color="1"] { --up-c: hsl(var(--accent-brand, 15 54% 51%)); }
+:root[data-up-palette="theme"] :is([data-row], .up-swatch)[data-up-color="2"] { --up-c: hsl(var(--accent-pro-100, 270 50% 55%)); }
+:root[data-up-palette="theme"] :is([data-row], .up-swatch)[data-up-color="3"] { --up-c: hsl(var(--danger-100, 358 75% 59%)); }
+:root[data-up-palette="theme"] :is([data-row], .up-swatch)[data-up-color="4"] { --up-c: hsl(var(--warning-100, 30 72% 55%)); }
+:root[data-up-palette="theme"] :is([data-row], .up-swatch)[data-up-color="5"] { --up-c: hsl(var(--success-100, 170 62% 44%)); }
+/* a straight bar: an inset shadow would bend around the row's rounded corners. A gradient leaves the hover fill alone. */
+[data-row][data-up-color] { background-image: linear-gradient(var(--up-c), var(--up-c)); background-repeat: no-repeat; background-size: 3px calc(100% - 8px); background-position: left center; }
+/* "Color the whole row": a tint under the stripe, as a second image so the hover fill still shows. */
+:root[data-up-fill] [data-row][data-up-color] { background-image: linear-gradient(var(--up-c), var(--up-c)), linear-gradient(color-mix(in srgb, var(--up-c) 14%, transparent), color-mix(in srgb, var(--up-c) 14%, transparent)); background-size: 3px calc(100% - 8px), 100% 100%; }
+.up-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; font-size: 12px; }
+.up-swatches-label { margin-right: auto; color: var(--cds-text-muted, currentColor); }
+.up-swatch { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; color: var(--cds-text-primary, inherit); }
+.up-swatch[data-up-color] { background: var(--up-c); }
+.up-swatch:hover { opacity: .8; }
+.up-swatch:focus-visible { outline: 2px solid var(--cds-fill-accent, #2a78d6); outline-offset: 2px; }
+.up-swatch-none { background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 40%, transparent); }
+.up-swatch-on { outline: 2px solid var(--cds-text-primary, currentColor); outline-offset: 2px; }
+/* check mark on the selected color */
+.up-swatch-on[data-up-color]::after { content: ''; width: 5px; height: 10px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); filter: drop-shadow(0 0 1px #000); }

@@ -18,7 +18,7 @@ const bad = [];
 const check = (c, n) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) bad.push(n); };
 
 const man = JSON.parse(readFileSync(join(EXT, "manifest.json"), "utf8"));
-check(man.name === "usage-status" && man.version === "0.1.2" && man.live === true && !man.main && !man.patches, "manifest: page/css-only, live, 0.1.2");
+check(man.name === "usage-status" && man.version === "0.2.0" && man.live === true && !man.main && !man.patches, "manifest: page/css-only, live, 0.2.0");
 check(/^## 0\.1\.0$/m.test(readFileSync(join(EXT, "CHANGELOG.md"), "utf8")), "changelog has ## 0.1.0");
 check(!/[^\x00-\x7f]/.test(PAGE_JS) && !/[^\x00-\x7f]/.test(PAGE_CSS), "page and css are ASCII");
 
@@ -61,6 +61,8 @@ window.fetch = function (u) {
   return Promise.resolve({ ok: body !== null, json: function () { return Promise.resolve(body); } });
 };
 var SRC = ${JSON.stringify(PAGE_JS)};
+window.requestAnimationFrame = function (f) { return setTimeout(f, 16); }; // headless virtual time skips frames
+window.cancelAnimationFrame = clearTimeout;
 setTimeout(function () {
   (0, eval)("var __CDX_OPTS={enabled:true};\\n" + SRC);
   setTimeout(function () {
@@ -95,9 +97,21 @@ setTimeout(function () {
       item && item.click();
       ok(!!document.getElementById("usage-pace") && !menuEl.querySelector("[data-cdb-usage-more-item]"), "More item shows Usage again");
       menuEl.remove(); dlg.remove();
-      finish();
+      turnEnds();
     }, 600);
   }, 500);
+  function turnEnds() {
+    var asked = 0;
+    window["claude.web"] = { LocalSessions: { getContextUsageSummary: function () { asked++; return Promise.resolve({ percentage: 20 }); } } };
+    var row = document.createElement("div"); row.setAttribute("data-row", ""); row.setAttribute("data-row-key", "code:s1");
+    row.innerHTML = '<a data-row-main-button aria-current="page"><span class="status-dot" data-kind="running"></span></a>';
+    document.querySelector(".dframe-nav-scroll").append(row);
+    setTimeout(function () {
+      var before = asked;
+      row.querySelector(".status-dot").remove();
+      setTimeout(function () { ok(before > 0 && asked > before, "turn end asks for the context again (" + before + " -> " + asked + ")"); finish(); }, 300);
+    }, 300);
+  }
   function finish() {
     var w = document.getElementById("usage-pace");
     (0, eval)("var __CDX_OPTS={enabled:false};\\n" + SRC);

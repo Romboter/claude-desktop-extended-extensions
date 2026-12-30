@@ -24,7 +24,8 @@ The catalog is private until launch, so Browse catalog does not work yet.
 | Extension | What you get | Limits |
 |---|---|---|
 | [sidebar-sessions](extensions/sidebar-sessions) | All sessions, one click from the sidebar | Deprecated: built into Claude (Your library, Code tab) |
-| [usage-status](extensions/usage-status) | Plan usage, session states and colors | |
+| [usage-status](extensions/usage-status) | Plan usage and session context | |
+| [session-status](extensions/session-status) | Session states and colors | |
 | [cache-warm](extensions/cache-warm) | Prompt cache kept warm while you're away | Uses some usage |
 | [transcript-limits](extensions/transcript-limits) | Very large sessions load in full | Uses more memory |
 | [auto-archive-grace](extensions/auto-archive-grace) | A delay before auto-archive | |

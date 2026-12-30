@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.0
+Session state badges and session colors moved to their own extension, Session status. Install it to keep them; saved colors carry over.
+
 ## 0.1.2
 Sidebar rows that show a shortcut hint (such as Search, Ctrl+K) are read by their label alone.
 
