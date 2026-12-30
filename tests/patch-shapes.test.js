@@ -35,3 +35,14 @@ for (const body of [
   assert.deepStrictEqual(globalThis.__cdxCuStopAll("why"), ["holder", "why"]);
 }
 console.log("ok patch-shapes");
+
+// app 20.10192 dropped the extra parentheses around the arrow
+for (const arg of ["(()=>({a:1}))", "()=>({a:1})"])
+  apply(patch("custom-models", 1), `class A{buildSessionEnv(...e){return r(${arg},...e)}}`);
+
+// app 20.10192 moved the listener set behind shared add/notify helpers
+for (const [add, notify] of [
+  ["return S.add(e),()=>{S.delete(e)}", 'for(let t of[...S])try{t(e)}catch(n){U.warn("[windowMount] native-view-attached listener failed",n)}'],
+  ["return h(S,e)", 'g([...S],[e],e=>U.warn("[windowMount] native-view-attached listener threw %o",{error:e}))'],
+]) assert(apply(patch("jira-tracker", 1), `function x(e){${add}}function y(e){${notify}}`).includes("globalThis.__cdxJiraOnNativeViewAttached=x;"));
+console.log("ok new shapes");

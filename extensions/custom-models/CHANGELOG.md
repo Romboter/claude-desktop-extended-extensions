@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+
+- Fits app 20.10192.0.
+
 ## 0.1.5
 
 - Fixed: a patch no longer matched Claude Desktop 19.39161 on Windows.

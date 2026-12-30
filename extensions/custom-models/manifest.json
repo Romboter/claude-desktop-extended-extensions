@@ -1,7 +1,7 @@
 {
   "name": "custom-models",
   "title": "Custom models",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/custom-models",
   "platforms": ["win32", "linux"],
   "author": "Romboter",
@@ -23,7 +23,7 @@
     },
     {
       "target": "index.chunk-*.js",
-      "find": "buildSessionEnv\\(\\.\\.\\.([\\w$]+)\\)\\{return [\\w$]+\\(\\(\\(\\)=>\\(\\{[^{}]*\\}\\)\\),\\.\\.\\.\\1\\)\\}",
+      "find": "buildSessionEnv\\(\\.\\.\\.([\\w$]+)\\)\\{return [\\w$]+\\(\\(?\\(\\)=>\\(\\{[^{}]*\\}\\)\\)?,\\.\\.\\.\\1\\)\\}",
       "replace": "$&",
       "count": 1
     },
