@@ -109,6 +109,16 @@ exports.start = (api) => {
     letGoIn(id, 120000); // a turn that ends badly never reports: give the times back anyway
   };
 
+  // Each session's tally (pokes and cost since your last message), so a restart does not reset the limits.
+  const tallyFile = () => path.join(api.dataDir(), "tally.json");
+  let tally = {};
+  try { tally = JSON.parse(fs.readFileSync(tallyFile(), "utf8")) || {}; } catch {}
+  const saveTally = (id, v) => {
+    tally[id] = v;
+    for (const k of Object.keys(tally)) if (!(Date.now() - tally[k].at < 48 * 3600000)) delete tally[k]; // 48: the longest hours setting
+    try { fs.writeFileSync(tallyFile() + ".tmp", JSON.stringify(tally)); fs.renameSync(tallyFile() + ".tmp", tallyFile()); } catch (e) { api.log("cannot save the tally", String(e)); }
+  };
+
   globalThis.__cdxCw = {
     isPoke: (id, at) => at >= pokes[id]?.from && at <= pokes[id]?.to,
     install(m) {
@@ -124,6 +134,8 @@ exports.start = (api) => {
         }, 3000)),
         config,
         isOff,
+        save: saveTally,
+        load: (id) => tally[id],
         newUuid: () => crypto.randomUUID(),
         log: (l) => api.log(l),
         sendPoke: async (id, uuid) => {

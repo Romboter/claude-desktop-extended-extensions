@@ -45,12 +45,13 @@ if (fs.existsSync(real)) {
 
 // --- policy: fake clock, fake timers
 const MIN = 60000, HOUR = 3600000;
-function rig(cfg = {}) {
+function rig(cfg = {}, extra = {}) {
   let t = 1e9; const timers = new Map(); let id = 0; const pokes = [], logs = [];
   const w = createCacheWarm({
     now: () => t, setTimer: (f, ms) => { timers.set(++id, { f, at: t + ms }); return id; }, clearTimer: (h) => timers.delete(h),
     config: () => Object.assign({ enabled: true, hours: 3, rewrites: 1 }, cfg), newUuid: () => "u" + pokes.length, log: (l) => logs.push(l),
     sendPoke: async (s, u) => { pokes.push([s, u]); return { delivered: true }; },
+    ...extra,
   });
   const advance = async (ms) => { // run due timers in order
     const end = t + ms;
@@ -109,5 +110,22 @@ const usage5m = { input_tokens: 5, cache_read_input_tokens: 90000, cache_creatio
   busy.turnEnded("s", usage5m, "real");
   await new Promise((res) => setTimeout(res, 20));
   assert(r.logs.some((l) => l.includes("skip(busy)")));
+  // a restart keeps the tally: a seeded keep-alive is not taken for your message
+  const disk = {}, store = { save: (s, v) => { disk[s] = v; }, load: (s) => disk[s] };
+  r = rig({}, store);
+  r.w.turnEnded("s", usage1h, "real");
+  const mine = r.now();
+  await r.advance(56 * MIN); r.w.turnEnded("s", usage1h, r.pokes[0][1]);
+  const poked = r.now(), before = disk.s;
+  assert.deepStrictEqual([before.lastRealAt, before.pokes, before.spent > 0], [mine, 1, true]);
+  let again = rig({}, store);
+  again.w.seed("s", usage1h, poked - 1000);
+  assert.strictEqual(again.w.snapshot().s.pokes, 1, "count restored");
+  again.w.turnEnded("s", usage1h, "real");
+  assert.deepStrictEqual([disk.s.pokes, disk.s.spent], [0, 0], "your own message starts over");
+  disk.s = before;
+  again = rig({}, store);
+  again.w.seed("s", usage1h, poked + 5 * MIN);
+  assert.strictEqual(again.w.snapshot().s.pokes, 0, "a call newer than the tally is new work");
   console.log("cache-warm.test ok");
 })();

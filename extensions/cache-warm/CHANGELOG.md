@@ -2,6 +2,7 @@
 
 ## 0.5.0
 
+- Restarting the app no longer resets a session's poke count, hours limit or cost limit.
 - New setting, Which sessions to warm: all of them (as before), only large ones, or only ones you switch on. A session's own switch still wins, and what you click stays.
 - The sidebar says why a session is on or off, and how far a small one is from turning on. A switched-off bar is grey.
 - A limit that the current choice doesn't use is dimmed, on app versions that support it.
