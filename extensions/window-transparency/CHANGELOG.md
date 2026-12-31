@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- The setting shows its value in a readable form, on app versions that support it.
+
 ## 0.2.0
 Pop-out windows are see-through too. The transparency setting is a slider that applies as you drag it.
 

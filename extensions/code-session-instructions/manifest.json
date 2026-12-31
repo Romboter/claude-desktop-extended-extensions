@@ -1,7 +1,7 @@
 {
   "name": "code-session-instructions",
   "title": "Session instructions",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/code-session-instructions",
   "author": "Romboter",
   "description": "Add your own instructions to every new Code session.",
@@ -27,7 +27,8 @@
       "help": "A guard against a huge paste inflating every session. Longer text is ignored, not cut.",
       "min": 1000,
       "max": 500000,
-      "default": 50000
+      "default": 50000,
+      "display": "compact"
     }
   ],
   "patches": [

@@ -1,7 +1,7 @@
 {
   "name": "window-transparency",
   "title": "Window transparency",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/window-transparency",
   "author": "Romboter",
   "description": "See your desktop through Claude's windows.",
@@ -22,7 +22,8 @@
       "min": 0,
       "max": 0.9,
       "slider": true,
-      "step": 0.05
+      "step": 0.05,
+      "display": "percent"
     }
   ]
 }

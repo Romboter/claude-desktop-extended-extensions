@@ -95,7 +95,8 @@ import { fiberOf } from "../../shared/react-fiber.js";
     if (!mount()) return;
     var s = snap.sessions[id] || {};
     row.dataset.session = id;
-    var isOff = snap.off.indexOf(id) !== -1, now = snap.now + (Date.now() - snapAt);
+    var byHand = snap.off.indexOf(id) !== -1 ? true : (snap.on || []).indexOf(id) !== -1 ? false : null;
+    var isOff = s.off !== undefined ? s.off : byHand !== null ? byHand : (snap.warm || "all") !== "all", now = snap.now + (Date.now() - snapAt);
     var left = s.expiresAt ? s.expiresAt - now : null, ttl = TTL_MS[s.ttl] || 0, live = left > 0;
     parts.sw.setAttribute("aria-checked", String(!isOff));
     row.classList.toggle("cdx-cw-off", isOff);
@@ -108,6 +109,7 @@ import { fiberOf } from "../../shared/react-fiber.js";
       var tokens = s.context * (s.ttl === "1h" ? 2 : 1.25);
       if (tokens > 0) bits.push("rewrite ~" + (tokens >= 1000 ? Math.round(tokens / 1000) + "k" : Math.round(tokens)));
     }
+    if (isOff && byHand === null && snap.warm === "large") bits.push("turns on at " + (snap.largeAbove >= 1000 ? Math.round(snap.largeAbove / 1000) + "k" : snap.largeAbove));
     if (!isOff && s.pokes) bits.push(s.pokes + (s.pokes === 1 ? " poke" : " pokes"));
     if (!isOff && s.note) bits.push("stopped: " + (WHY[s.note] || "could not send"));
     setText(parts.meta, meta);

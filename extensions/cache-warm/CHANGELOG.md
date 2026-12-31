@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- New setting, Warm sessions: all of them (as before), only large ones, or only ones you switch on. A session's own switch still wins.
+- A session waiting to grow shows when it turns on, and a switched-off bar is grey.
+- The token and hour settings show their value in a readable form, on app versions that support it.
+
 ## 0.4.1
 
 - A keep-alive turn no longer moves its session to the top of the list, including when the app re-reads the transcript later.

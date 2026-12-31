@@ -20,21 +20,32 @@ exports.start = (api) => {
   const unref = (t) => { t.unref?.(); return t; };
   let warm, manager;
 
-  // Per-session "off" switch, kept across restarts in <userData>/cdx-cache-warm-off.json.
-  const offFile = () => path.join(api.dataDir(), "off.json");
-  const off = new Set();
-  try { for (const id of JSON.parse(fs.readFileSync(offFile(), "utf8"))) if (validId(id)) off.add(id); } catch {}
-  const saveOff = () => { try { fs.writeFileSync(offFile() + ".tmp", JSON.stringify([...off])); fs.renameSync(offFile() + ".tmp", offFile()); } catch (e) { api.log("cannot save the off list", String(e)); } };
+  // Which sessions are warmed: the "warm" setting, unless the session was switched by hand. Hand
+  // choices are kept across restarts in off.json and on.json in the extension's data folder.
+  const list = (name) => {
+    const file = () => path.join(api.dataDir(), name), ids = new Set();
+    try { for (const id of JSON.parse(fs.readFileSync(file(), "utf8"))) if (validId(id)) ids.add(id); } catch {}
+    ids.save = () => { try { fs.writeFileSync(file() + ".tmp", JSON.stringify([...ids])); fs.renameSync(file() + ".tmp", file()); } catch (e) { api.log("cannot save " + name, String(e)); } };
+    return ids;
+  };
+  const off = list("off.json"), on = list("on.json");
+  const mode = () => (o.warm === "large" || o.warm === "manual" ? o.warm : "all");
+  const largeAbove = () => (Number(o.largeAbove) >= 0 ? Number(o.largeAbove) : 100000);
+  const bySetting = (context) => mode() === "all" || (mode() === "large" && context > largeAbove());
+  const isOff = (id, context) => off.has(id) || (!on.has(id) && !bySetting(context));
   api.handle("snapshot", () => {
+    warm?.refresh(); // the page polls this, so a changed setting takes hold within seconds
     const snap = warm ? warm.snapshot() : {};
-    for (const id of Object.keys(snap)) snap[id].off = off.has(id);
-    return { ok: true, now: Date.now(), sessions: snap, off: [...off], warnCold: o.warnCold === true };
+    for (const id of Object.keys(snap)) snap[id].off = isOff(id, snap[id].context);
+    return { ok: true, now: Date.now(), sessions: snap, off: [...off], on: [...on], warm: mode(), largeAbove: largeAbove(), warnCold: o.warnCold === true };
   });
-  api.handle("setOff", (_ctx, id, isOff) => {
+  api.handle("setOff", (_ctx, id, wantOff) => {
     if (!validId(id)) return { ok: false, error: "invalid session id" };
-    if (isOff === true) off.add(id); else off.delete(id);
-    saveOff();
-    warm?.setOff(id, isOff === true);
+    off.delete(id); on.delete(id);
+    // a click back to what the setting would do anyway leaves no hand choice
+    if ((wantOff === true) === bySetting(warm?.snapshot()[id]?.context)) (wantOff === true ? off : on).add(id);
+    off.save(); on.save();
+    warm?.setOff(id, wantOff === true);
     return { ok: true };
   });
 
@@ -112,7 +123,7 @@ exports.start = (api) => {
           try { const c = seeds.one(id); if (c) warm.refine(id, c.usage, c.at, c.model); } catch (e) { api.log("refine failed", String(e)); }
         }, 3000)),
         config,
-        isOff: (id) => off.has(id),
+        isOff,
         newUuid: () => crypto.randomUUID(),
         log: (l) => api.log(l),
         sendPoke: async (id, uuid) => {

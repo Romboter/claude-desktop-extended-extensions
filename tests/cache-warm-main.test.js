@@ -55,6 +55,34 @@ assert.deepStrictEqual(h2.snapshot().off, ["s2"], "off list survives a restart")
   assert.strictEqual(h.snapshot().warnCold, true);
   assert.strictEqual(h.warnOff().ok, true);
   assert.deepStrictEqual([opts.warnCold, (await h.cost({}, "local_old")).warn], [false, false], "don't ask again");
+  // which sessions are warmed: all, only large ones, or only those switched on; a switch by hand wins
+  const w = {}, m = { warm: "large", largeAbove: 100000 };
+  main.start({ dataDir: () => dir, options: m, log() {}, handle: (c, f) => { w[c] = f; } });
+  globalThis.__cdxCw.install({ getSession: async () => ({}) });
+  const turn = (id, context) => globalThis.__cdxCw.turnEnded(id, { cache_read_input_tokens: context, cache_creation: { ephemeral_1h_input_tokens: 1 } }, "u");
+  const see = (id) => { const s = w.snapshot(), r = s.sessions[id]; return [r.off, r.armed]; };
+  const saved = (name) => { try { return JSON.parse(fs.readFileSync(path.join(dir, name), "utf8")); } catch { return []; } };
+  turn("w_big", 150000); turn("w_small", 50000);
+  assert.deepStrictEqual([see("w_big"), see("w_small")], [[false, true], [true, false]], "only large ones");
+  assert.deepStrictEqual([w.snapshot().warm, w.snapshot().largeAbove], ["large", 100000]);
+  w.setOff({}, "w_small", false);
+  assert.deepStrictEqual([see("w_small"), saved("on.json")], [[false, true], ["w_small"]], "switched on by hand");
+  w.setOff({}, "w_small", true);
+  assert.deepStrictEqual([saved("on.json"), saved("off.json").includes("w_small")], [[], false], "back to the setting's own answer: no override");
+  w.setOff({}, "w_big", true);
+  assert.deepStrictEqual([see("w_big"), saved("off.json").includes("w_big")], [[true, false], true], "switched off by hand");
+  w.setOff({}, "w_big", false);
+  assert.deepStrictEqual([see("w_big"), saved("off.json").includes("w_big")], [[false, true], false]);
+  turn("w_big", 40000);
+  assert.deepStrictEqual(see("w_big"), [true, false], "follows the context size down after a compaction");
+  m.warm = "all";
+  assert.deepStrictEqual(see("w_big"), [false, true], "a setting change applies without a new turn");
+  m.warm = "manual";
+  assert.deepStrictEqual(see("w_big"), [true, false]);
+  w.setOff({}, "w_big", false);
+  turn("w_big", 30000);
+  assert.deepStrictEqual(see("w_big"), [false, true], "switched on stays on at any size");
+  m.warm = "all";
   // a keep-alive turn leaves the session where it was in the list
   const timers = [], real = global.setTimeout;
   global.setTimeout = (f, ms) => { timers.push({ f, ms }); return { unref() {} }; };

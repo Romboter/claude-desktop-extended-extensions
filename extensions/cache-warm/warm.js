@@ -15,7 +15,7 @@ module.exports = function createCacheWarm(deps) {
   const sessions = new Map();
 
   const notify = () => { try { deps.changed?.(); } catch (ignored) {} };
-  const off = id => { try { return deps.isOff?.(id) === true; } catch (ignored) { return false; } };
+  const off = id => { try { return deps.isOff?.(id, sessions.get(id)?.context) === true; } catch (ignored) { return false; } };
   const say = (id, what, st) => {
     st.note = what.startsWith("skip(") ? what.slice(5, -1) : undefined; // shown by the sidebar
     deps.log(`[cache-warm] ${id} ${what} read=${st.read} write=${st.write} tier=${st.ttl}`);
@@ -75,6 +75,14 @@ module.exports = function createCacheWarm(deps) {
         if (!isOff && deps.config().enabled && st.expiresAt > deps.now()) arm(id, st, deps.now());
       }
       notify();
+    },
+    // A setting changed: arm or disarm records to match, without waiting for their next turn.
+    refresh() {
+      const now = deps.now();
+      for (const [id, st] of sessions) {
+        if (off(id)) { if (st.handle !== undefined) { deps.clearTimer(st.handle); st.handle = undefined; } }
+        else if (st.handle === undefined && !st.pending && !st.note && st.expiresAt > now && deps.config().enabled) arm(id, st, now);
+      }
     },
     // The cache lifetime counts from the START of the request, but a turn end only says when it
     // finished. A moment later the transcript's call (its start time) corrects the expiry, earlier

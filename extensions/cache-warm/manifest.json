@@ -1,7 +1,7 @@
 {
   "name": "cache-warm",
   "title": "Cache warm",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/cache-warm",
   "author": "Romboter",
   "description": "Keep the prompt cache warm while you're away. Uses some of your plan, within limits.",
@@ -18,10 +18,34 @@
   "options": {
     "hours": 3,
     "rewrites": 1,
+    "warm": "all",
+    "largeAbove": 100000,
     "warnCold": false,
     "warnAbove": 100000
   },
   "settings": [
+    {
+      "key": "warm",
+      "type": "choice",
+      "label": "Warm sessions",
+      "help": "Applies to every session you haven't switched by hand, including ones already open. A session's own switch wins.",
+      "choices": [
+        { "value": "all", "label": "All sessions" },
+        { "value": "large", "label": "Only large ones" },
+        { "value": "manual", "label": "Only ones I switch on" }
+      ],
+      "default": "all"
+    },
+    {
+      "key": "largeAbove",
+      "type": "number",
+      "label": "Large means above (tokens)",
+      "help": "Used by \u201cOnly large ones\u201d. The size of the session's context, not a cost.",
+      "min": 0,
+      "max": 10000000,
+      "default": 100000,
+      "display": "compact"
+    },
     {
       "key": "hours",
       "type": "number",
@@ -29,7 +53,8 @@
       "help": "A session stops being warmed this long after your last real message. A new message resets it.",
       "min": 1,
       "max": 48,
-      "default": 3
+      "default": 3,
+      "display": "hours"
     },
     {
       "key": "rewrites",
@@ -54,7 +79,8 @@
       "help": "The cache rebuild, counted as input tokens: a 100k context costs about 125k to 200k.",
       "min": 0,
       "max": 10000000,
-      "default": 100000
+      "default": 100000,
+      "display": "compact"
     }
   ],
   "patches": [
