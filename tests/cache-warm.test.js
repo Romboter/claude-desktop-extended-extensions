@@ -28,6 +28,21 @@ if (fs.existsSync(real)) {
   for (const p of manifest.patches) assert.strictEqual(files.reduce((n, t) => n + (t.match(rx(p)) || []).length, 0), p.count);
 }
 
+// the "worked elsewhere" check skips a keep-alive's reply (a stand-in for the app's line)
+{
+  const p = manifest.patches[2], line = "a||(e.workedElsewhereAt=s,this.deps.saveSession(e),this.deps.emitSessionUpdated(e))";
+  assert.strictEqual((line.match(rx(p)) || []).length, p.count);
+  const run = new Function("a", "e", "s", line.replace(rx(p), p.replace));
+  const ran = (isPoke) => {
+    const e = { sessionId: "x" };
+    globalThis.__cdxCw = isPoke === undefined ? undefined : { isPoke: () => isPoke };
+    run.call({ deps: { saveSession() {}, emitSessionUpdated() {} } }, false, e, 5);
+    return e.workedElsewhereAt;
+  };
+  assert.deepStrictEqual([ran(true), ran(false), ran(undefined)], [undefined, 5, 5]);
+  delete globalThis.__cdxCw;
+}
+
 // --- policy: fake clock, fake timers
 const MIN = 60000, HOUR = 3600000;
 function rig(cfg = {}) {

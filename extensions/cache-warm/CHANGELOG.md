@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- A keep-alive turn no longer moves its session to the top of the list, including when the app re-reads the transcript later.
+
 ## 0.4.0
 
 - New setting, off by default: warn before sending into an expired cache when rebuilding it costs more than your limit. Cancel keeps the message in the box.

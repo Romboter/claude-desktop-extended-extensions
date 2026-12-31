@@ -1,7 +1,7 @@
 {
   "name": "cache-warm",
   "title": "Cache warm",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/cache-warm",
   "author": "Romboter",
   "description": "Keep the prompt cache warm while you're away. Uses some of your plan, within limits.",
@@ -68,6 +68,12 @@
       "target": "index.chunk-*.js",
       "find": "(function [\\w$]+\\(([\\w$]+),\\{health:([\\w$]+),(?:[\\w$]+:[\\w$]+,){0,12}usage:([\\w$]+),[^}]*?turnCompleted:([\\w$]+)=!1,[^}]*\\}\\)\\{)",
       "replace": "$1if($5&&$3===\"healthy\"&&$2.pendingCycle)try{globalThis.__cdxCw?.turnEnded($2.sessionId,$4,$2.pendingCycle?.userMessageUuid)}catch(__cdxE){}",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "\\(([\\w$]+)\\.workedElsewhereAt=([\\w$]+),this\\.deps\\.saveSession\\(\\1\\),this\\.deps\\.emitSessionUpdated\\(\\1\\)\\)",
+      "replace": "(globalThis.__cdxCw?.isPoke?.($1.sessionId,$2)||($1.workedElsewhereAt=$2,this.deps.saveSession($1),this.deps.emitSessionUpdated($1)))",
       "count": 1
     }
   ]

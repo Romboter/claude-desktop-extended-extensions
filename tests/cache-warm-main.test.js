@@ -55,6 +55,38 @@ assert.deepStrictEqual(h2.snapshot().off, ["s2"], "off list survives a restart")
   assert.strictEqual(h.snapshot().warnCold, true);
   assert.strictEqual(h.warnOff().ok, true);
   assert.deepStrictEqual([opts.warnCold, (await h.cost({}, "local_old")).warn], [false, false], "don't ask again");
+  // a keep-alive turn leaves the session where it was in the list
+  const timers = [], real = global.setTimeout;
+  global.setTimeout = (f, ms) => { timers.push({ f, ms }); return { unref() {} }; };
+  const run = async (test) => { const i = timers.findIndex((t) => test(t.ms)); assert(i >= 0, "timer armed"); timers.splice(i, 1)[0].f(); for (let n = 0; n < 10; n++) await null; };
+  const s = { lastActivityAt: 100, lastTurnEdgeAt: 100 }, bump = (t) => { s.lastActivityAt = t; s.lastTurnEdgeAt = t; };
+  const both = () => [s.lastActivityAt, s.lastTurnEdgeAt];
+  let sent, uuid;
+  globalThis.__cdxCw.install({ sessions: new Map([["local_p", s]]), getSession: async () => ({}),
+    sendMessage: async (id, text, a, o) => { uuid = o.messageUuid; bump(200); return { delivered: sent }; } });
+  const usage = { cache_read_input_tokens: 90000, cache_creation: { ephemeral_5m_input_tokens: 1 } };
+  const poke = async () => { timers.length = 0; globalThis.__cdxCw.turnEnded("local_p", usage, "real"); await run((ms) => ms > 200000); };
+  sent = true; await poke();
+  assert.deepStrictEqual(both(), [100, 100], "sending the keep-alive moves nothing");
+  globalThis.__cdxCw.turnEnded("local_p", usage, uuid); bump(300);
+  assert.deepStrictEqual(both(), [100, 100], "nor does the end of its turn");
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(s)), { lastActivityAt: 100, lastTurnEdgeAt: 100 }, "still saved");
+  await run((ms) => ms === 5000); bump(400);
+  assert.deepStrictEqual(both(), [400, 400], "released afterwards");
+  await poke(); globalThis.__cdxCw.turnEnded("local_p", usage, "mine"); bump(500);
+  assert.deepStrictEqual(both(), [500, 500], "a real turn releases at once");
+  sent = false; await poke(); bump(600);
+  assert.deepStrictEqual(both(), [600, 600], "an undelivered keep-alive holds nothing");
+  // the app re-reads transcripts any time later and would call the keep-alive's reply "worked elsewhere"
+  sent = true; await poke(); globalThis.__cdxCw.turnEnded("local_p", usage, uuid);
+  const now = Date.now();
+  assert.strictEqual(globalThis.__cdxCw.isPoke("local_p", now + 1000), true);
+  assert.strictEqual(globalThis.__cdxCw.isPoke("local_p", now + 3600000), false, "later work elsewhere still counts");
+  assert.strictEqual(globalThis.__cdxCw.isPoke("local_p", now - 3600000), false);
+  assert.strictEqual(globalThis.__cdxCw.isPoke("local_other", now), false);
+  main.start({ dataDir: () => dir, options: {}, log() {}, handle() {} });
+  assert.strictEqual(globalThis.__cdxCw.isPoke("local_p", now + 1000), true, "remembered across restarts");
+  global.setTimeout = real;
   fs.rmSync(dir, { recursive: true, force: true });
   console.log("cache-warm-main.test ok");
 })().catch((e) => { console.error(e); process.exit(1); });

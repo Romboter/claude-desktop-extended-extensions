@@ -70,7 +70,36 @@ exports.start = (api) => {
   // "Don't ask again": the page saves the setting, this stops the check right away.
   api.handle("warnOff", () => { o.warnCold = false; return { ok: true }; });
 
+  // A keep-alive turn must not move the session in the list, which sorts by when a turn last started
+  // or ended. Those two times ignore the app's writes while the poke runs; serialising still reads them.
+  const held = new Map(); // session id -> { uuid, release, timer }
+  // The app also re-reads transcripts later and takes a reply newer than the session's activity for work
+  // done elsewhere. When each session's last poke ran is kept on disk, so that check can skip its reply.
+  const pokesFile = () => path.join(api.dataDir(), "pokes.json");
+  let pokes = {};
+  try { pokes = JSON.parse(fs.readFileSync(pokesFile(), "utf8")) || {}; } catch {}
+  const note = (id, from, to) => {
+    pokes[id] = { from, to };
+    try { fs.writeFileSync(pokesFile() + ".tmp", JSON.stringify(pokes)); fs.renameSync(pokesFile() + ".tmp", pokesFile()); } catch (e) { api.log("cannot save the poke times", String(e)); }
+  };
+  const letGo = (id) => { const h = held.get(id); if (h) { held.delete(id); clearTimeout(h.timer); h.release(); } };
+  const letGoIn = (id, ms) => { const h = held.get(id); if (h) { clearTimeout(h.timer); h.timer = unref(setTimeout(() => letGo(id), ms)); } };
+  const hold = (id, uuid) => {
+    letGo(id);
+    note(id, Date.now() - 1000, Date.now() + 120000);
+    const s = manager.sessions?.get(id);
+    if (!s) return;
+    const undo = ["lastActivityAt", "lastTurnEdgeAt"].map((key) => {
+      const was = s[key], put = (d) => Object.defineProperty(s, key, Object.assign({ configurable: true, enumerable: true }, d));
+      put({ get: () => was, set() {} });
+      return () => put({ value: was, writable: true });
+    });
+    held.set(id, { uuid, release: () => undo.forEach((f) => f()) });
+    letGoIn(id, 120000); // a turn that ends badly never reports: give the times back anyway
+  };
+
   globalThis.__cdxCw = {
+    isPoke: (id, at) => at >= pokes[id]?.from && at <= pokes[id]?.to,
     install(m) {
       manager = m;
       warm?.stopAll();
@@ -90,7 +119,12 @@ exports.start = (api) => {
           const s = await manager.getSession(id);
           if (!s || s.isArchived) return { delivered: false, reason: "gone" };
           if (s.isRunning || s.turnRunning) return { delivered: false, reason: "busy" };
-          return await manager.sendMessage(id, POKE, undefined, { origin: { kind: "auto-continuation" }, initiator: "cache-warm", messageUuid: uuid });
+          hold(id, uuid);
+          try {
+            const r = await manager.sendMessage(id, POKE, undefined, { origin: { kind: "auto-continuation" }, initiator: "cache-warm", messageUuid: uuid });
+            if (!r?.delivered) letGo(id);
+            return r;
+          } catch (e) { letGo(id); throw e; }
         },
       });
       api.log("installed");
@@ -103,6 +137,12 @@ exports.start = (api) => {
         } catch (e) { api.log("seed failed", String(e)); }
       }, 5000));
     },
-    turnEnded: (id, usage, uuid) => warm?.turnEnded(id, usage, uuid),
+    turnEnded(id, usage, uuid) {
+      // the app writes the times after this hook, so a poke's are held a little longer; a real turn's go through
+      const h = held.get(id);
+      if (h) { if (h.uuid === uuid) letGoIn(id, 5000); else letGo(id); }
+      if (pokes[id] && h?.uuid === uuid) note(id, pokes[id].from, Date.now() + 10000);
+      warm?.turnEnded(id, usage, uuid);
+    },
   };
 };
