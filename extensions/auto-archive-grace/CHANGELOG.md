@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- The setting shows its value in a readable form, on app versions that support it.
+
 ## 0.1.1
 Shorter time-left wording, an underlined Keep this session button, and its error in the theme's error colour.
 

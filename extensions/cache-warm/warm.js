@@ -15,12 +15,16 @@ module.exports = function createCacheWarm(deps) {
   const sessions = new Map();
 
   const notify = () => { try { deps.changed?.(); } catch (ignored) {} };
-  const off = id => { try { return deps.isOff?.(id) === true; } catch (ignored) { return false; } };
+  const off = id => { try { return deps.isOff?.(id, sessions.get(id)?.context) === true; } catch (ignored) { return false; } };
   const say = (id, what, st) => {
     st.note = what.startsWith("skip(") ? what.slice(5, -1) : undefined; // shown by the sidebar
     deps.log(`[cache-warm] ${id} ${what} read=${st.read} write=${st.write} tier=${st.ttl}`);
     notify();
   };
+  // A session's tally since your last message, kept by the caller so the limits survive a restart.
+  // `at`: the latest moment a call it accounts for can have; a newer one is new work.
+  const keep = (id, st, at) => { try { deps.save?.(id, { lastRealAt: st.lastRealAt, spent: st.spent, pokes: st.pokes || 0, at }); } catch (ignored) {} };
+  const kept = id => { try { return deps.load?.(id); } catch (ignored) { return undefined; } };
   const arm = (id, st, now) => {
     st.handle = deps.setTimer(() => fire(id), Math.max(0, st.expiresAt - MARGIN[st.ttl] - now));
   };
@@ -53,6 +57,7 @@ module.exports = function createCacheWarm(deps) {
     const uuid = deps.newUuid();
     st.pending = uuid;
     st.pokes = (st.pokes || 0) + 1;
+    keep(id, st, now + 2 * MIN); // the app may quit while this poke is still running
     say(id, "poke", st);
     Promise.resolve().then(() => deps.sendPoke(id, uuid)).then(
       result => { if (!result || !result.delivered) fail(id, st, (result && result.reason) || "not-delivered"); },
@@ -75,6 +80,14 @@ module.exports = function createCacheWarm(deps) {
         if (!isOff && deps.config().enabled && st.expiresAt > deps.now()) arm(id, st, deps.now());
       }
       notify();
+    },
+    // A setting changed: arm or disarm records to match, without waiting for their next turn.
+    refresh() {
+      const now = deps.now();
+      for (const [id, st] of sessions) {
+        if (off(id)) { if (st.handle !== undefined) { deps.clearTimer(st.handle); st.handle = undefined; } }
+        else if (st.handle === undefined && !st.pending && !st.note && st.expiresAt > now && deps.config().enabled) arm(id, st, now);
+      }
     },
     // The cache lifetime counts from the START of the request, but a turn end only says when it
     // finished. A moment later the transcript's call (its start time) corrects the expiry, earlier
@@ -121,6 +134,9 @@ module.exports = function createCacheWarm(deps) {
       else if (split.ephemeral_5m_input_tokens > 0) st.tier = "5m";
       const now = at === undefined ? deps.now() : at;
       if (!isPoke || st.lastRealAt === undefined) { st.lastRealAt = now; st.spent = 0; st.pokes = 0; }
+      // seeding after a restart: the last call may be one of ours, not your message
+      const was = at === undefined ? undefined : kept(id);
+      if (was && at <= was.at) { st.lastRealAt = was.lastRealAt; st.spent = was.spent; st.pokes = was.pokes; }
       // The observed tier wins over the env var: the server can downgrade a session to 5m.
       st.ttl = st.tier || (TTL[cfg.ttlEnv] ? cfg.ttlEnv : undefined);
       if (!st.ttl) { st.ttl = "?"; say(id, "skip(no-tier)", st); return; }
@@ -130,6 +146,7 @@ module.exports = function createCacheWarm(deps) {
       }
       if (st.read === 0 && st.write === 0) { say(id, "skip(cold)", st); return; }
       st.expiresAt = now + TTL[st.ttl];
+      if (at === undefined) keep(id, st, now);
       st.note = undefined;
       if (!off(id)) arm(id, st, deps.now()); // the timer runs on the real clock, `now` may be a seeded past moment
       if (at === undefined) try { deps.refine?.(id); } catch (ignored) {} // a live turn: correct to the request start

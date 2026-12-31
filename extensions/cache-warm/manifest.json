@@ -1,7 +1,7 @@
 {
   "name": "cache-warm",
   "title": "Cache warm",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/cache-warm",
   "author": "Romboter",
   "description": "Keep the prompt cache warm while you're away. Uses some of your plan, within limits.",
@@ -18,10 +18,35 @@
   "options": {
     "hours": 3,
     "rewrites": 1,
+    "warm": "all",
+    "largeAbove": 100000,
     "warnCold": false,
     "warnAbove": 100000
   },
   "settings": [
+    {
+      "key": "warm",
+      "type": "choice",
+      "label": "Which sessions to warm",
+      "help": "A session's own switch overrides this.",
+      "choices": [
+        { "value": "all", "label": "All sessions" },
+        { "value": "large", "label": "Only large ones" },
+        { "value": "manual", "label": "Only ones I switch on" }
+      ],
+      "default": "all"
+    },
+    {
+      "key": "largeAbove",
+      "enabledWhen": { "key": "warm", "equals": "large" },
+      "type": "number",
+      "label": "A large session is over (tokens)",
+      "help": "Context size, used by \u201cOnly large ones\u201d.",
+      "min": 0,
+      "max": 10000000,
+      "default": 100000,
+      "display": "compact"
+    },
     {
       "key": "hours",
       "type": "number",
@@ -29,7 +54,8 @@
       "help": "A session stops being warmed this long after your last real message. A new message resets it.",
       "min": 1,
       "max": 48,
-      "default": 3
+      "default": 3,
+      "display": "hours"
     },
     {
       "key": "rewrites",
@@ -49,12 +75,14 @@
     },
     {
       "key": "warnAbove",
+      "enabledWhen": { "key": "warnCold", "equals": true },
       "type": "number",
       "label": "Warn above this cost in tokens",
       "help": "The cache rebuild, counted as input tokens: a 100k context costs about 125k to 200k.",
       "min": 0,
       "max": 10000000,
-      "default": 100000
+      "default": 100000,
+      "display": "compact"
     }
   ],
   "patches": [
@@ -68,6 +96,12 @@
       "target": "index.chunk-*.js",
       "find": "(function [\\w$]+\\(([\\w$]+),\\{health:([\\w$]+),(?:[\\w$]+:[\\w$]+,){0,12}usage:([\\w$]+),[^}]*?turnCompleted:([\\w$]+)=!1,[^}]*\\}\\)\\{)",
       "replace": "$1if($5&&$3===\"healthy\"&&$2.pendingCycle)try{globalThis.__cdxCw?.turnEnded($2.sessionId,$4,$2.pendingCycle?.userMessageUuid)}catch(__cdxE){}",
+      "count": 1
+    },
+    {
+      "target": "index.chunk-*.js",
+      "find": "\\(([\\w$]+)\\.workedElsewhereAt=([\\w$]+),this\\.deps\\.saveSession\\(\\1\\),this\\.deps\\.emitSessionUpdated\\(\\1\\)\\)",
+      "replace": "(globalThis.__cdxCw?.isPoke?.($1.sessionId,$2)||($1.workedElsewhereAt=$2,this.deps.saveSession($1),this.deps.emitSessionUpdated($1)))",
       "count": 1
     }
   ]

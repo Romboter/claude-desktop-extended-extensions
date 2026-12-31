@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- The setting shows its value in a readable form, on app versions that support it.
+
 ## 0.2.0
 
 - Takes long instructions, up to the limit you set (500,000 characters at most), on app versions that support it. It stopped at 20,000 before.
