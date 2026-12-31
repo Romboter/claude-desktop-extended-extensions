@@ -2,8 +2,9 @@
 
 ## 0.5.0
 
-- New setting, Warm sessions: all of them (as before), only large ones, or only ones you switch on. A session's own switch still wins.
-- A session waiting to grow shows when it turns on, and a switched-off bar is grey.
+- New setting, Which sessions to warm: all of them (as before), only large ones, or only ones you switch on. A session's own switch still wins, and what you click stays.
+- The sidebar says why a session is on or off, and how far a small one is from turning on. A switched-off bar is grey.
+- A limit that the current choice doesn't use is dimmed, on app versions that support it.
 - The token and hour settings show their value in a readable form, on app versions that support it.
 
 ## 0.4.1

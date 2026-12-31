@@ -27,8 +27,8 @@
     {
       "key": "warm",
       "type": "choice",
-      "label": "Warm sessions",
-      "help": "Applies to every session you haven't switched by hand, including ones already open. A session's own switch wins.",
+      "label": "Which sessions to warm",
+      "help": "A session's own switch overrides this.",
       "choices": [
         { "value": "all", "label": "All sessions" },
         { "value": "large", "label": "Only large ones" },
@@ -38,9 +38,10 @@
     },
     {
       "key": "largeAbove",
+      "enabledWhen": { "key": "warm", "equals": "large" },
       "type": "number",
-      "label": "Large means above (tokens)",
-      "help": "Used by \u201cOnly large ones\u201d. The size of the session's context, not a cost.",
+      "label": "A large session is over (tokens)",
+      "help": "Context size, used by \u201cOnly large ones\u201d.",
       "min": 0,
       "max": 10000000,
       "default": 100000,
@@ -74,6 +75,7 @@
     },
     {
       "key": "warnAbove",
+      "enabledWhen": { "key": "warnCold", "equals": true },
       "type": "number",
       "label": "Warn above this cost in tokens",
       "help": "The cache rebuild, counted as input tokens: a 100k context costs about 125k to 200k.",

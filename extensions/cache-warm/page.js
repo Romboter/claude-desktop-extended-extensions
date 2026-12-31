@@ -33,6 +33,8 @@ import { fiberOf } from "../../shared/react-fiber.js";
     if (m < 1) return "just now";
     return (m >= 60 ? Math.floor(m / 60) + " hr " : "") + (m % 60) + " min ago";
   }
+  var compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
+  function tok(n) { return compact.format(Math.round(n)).replace("K", "k"); } // as the settings page writes it
   function setText(n, t) { if (n.textContent !== t) n.textContent = t; } // an unchanged write still counts as a mutation
 
   function fmt(ms) {
@@ -100,16 +102,20 @@ import { fiberOf } from "../../shared/react-fiber.js";
     var left = s.expiresAt ? s.expiresAt - now : null, ttl = TTL_MS[s.ttl] || 0, live = left > 0;
     parts.sw.setAttribute("aria-checked", String(!isOff));
     row.classList.toggle("cdx-cw-off", isOff);
-    var bits = [], meta;
+    var bits = [], meta, waiting = isOff && byHand === null && snap.warm === "large";
+    // why it is or isn't being warmed, when the switch alone does not say
+    if (waiting) bits.push(s.context ? tok(s.context) + " of " + tok(snap.largeAbove) + " to turn on" : "turns on after a reply, if over " + tok(snap.largeAbove));
+    else if (byHand !== null) bits.push((isOff ? "off" : "on") + " for this session");
+    else if (isOff && snap.warm === "manual") bits.push("switch on to warm");
     if (left === null) meta = isOff ? "off" : "no cache seen";
-    else if (live) meta = fmt(left) + (isOff ? " \u00b7 not warming" : "");
+    else if (live) meta = fmt(left);
     else {
       meta = "cold " + ago(-left);
-      // what the next message costs to rebuild the cache: the context at the write rate of its tier
+      // what the next message costs to rebuild the cache: the context at the write rate of its tier.
+      // Left out while waiting: a cost next to a size threshold reads as if it were already passed.
       var tokens = s.context * (s.ttl === "1h" ? 2 : 1.25);
-      if (tokens > 0) bits.push("rewrite ~" + (tokens >= 1000 ? Math.round(tokens / 1000) + "k" : Math.round(tokens)));
+      if (tokens > 0 && !waiting) bits.push("rewrite ~" + tok(tokens));
     }
-    if (isOff && byHand === null && snap.warm === "large") bits.push("turns on at " + (snap.largeAbove >= 1000 ? Math.round(snap.largeAbove / 1000) + "k" : snap.largeAbove));
     if (!isOff && s.pokes) bits.push(s.pokes + (s.pokes === 1 ? " poke" : " pokes"));
     if (!isOff && s.note) bits.push("stopped: " + (WHY[s.note] || "could not send"));
     setText(parts.meta, meta);
@@ -259,7 +265,6 @@ import { fiberOf } from "../../shared/react-fiber.js";
     if (c) hold(e, c);
   }
 
-  function tok(n) { return n >= 1000 ? Math.round(n / 1000) + "k" : String(Math.round(n)); }
   function span(ms) {
     var m = Math.floor(ms / 60000), h = Math.floor(m / 60);
     return h >= 48 ? Math.floor(h / 24) + " days" : (h ? h + " hr " : "") + (m % 60) + " min";

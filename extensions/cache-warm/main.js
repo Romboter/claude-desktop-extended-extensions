@@ -42,8 +42,8 @@ exports.start = (api) => {
   api.handle("setOff", (_ctx, id, wantOff) => {
     if (!validId(id)) return { ok: false, error: "invalid session id" };
     off.delete(id); on.delete(id);
-    // a click back to what the setting would do anyway leaves no hand choice
-    if ((wantOff === true) === bySetting(warm?.snapshot()[id]?.context)) (wantOff === true ? off : on).add(id);
+    // every click is a hand choice, so "off" sticks even while the setting agrees
+    (wantOff === true ? off : on).add(id);
     off.save(); on.save();
     warm?.setOff(id, wantOff === true);
     return { ok: true };
