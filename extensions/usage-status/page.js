@@ -512,7 +512,9 @@ import { sessionState } from "../../shared/session-state.js";
     }
     before = slot.before;
     if (!header) {
-      const group = before.previousElementSibling === widget ? widget.previousElementSibling : before.previousElementSibling;
+      // Skip our own rows: Cache warm mounts here too, and copying its switch squashes the header.
+      let group = before.previousElementSibling;
+      while (group && (group === widget || group.id.startsWith('cdx-'))) group = group.previousElementSibling;
       header = buildHeader(group);
       widget.prepend(header);
       setCollapsed(collapsed);
