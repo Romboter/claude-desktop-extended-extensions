@@ -1,7 +1,7 @@
 {
   "name": "usage-status",
   "title": "Usage status",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "repository": "https://github.com/Romboter/claude-desktop-extended-extensions/tree/main/extensions/usage-status",
   "description": "Track plan usage, pace and session context in the sidebar.",
   "details": "Track your plan usage and pace in the sidebar, and the open session's context.",

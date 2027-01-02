@@ -18,7 +18,7 @@ const bad = [];
 const check = (c, n) => { console.log((c ? "PASS " : "FAIL ") + n); if (!c) bad.push(n); };
 
 const man = JSON.parse(readFileSync(join(EXT, "manifest.json"), "utf8"));
-check(man.name === "usage-status" && man.version === "0.2.0" && man.live === true && !man.main && !man.patches, "manifest: page/css-only, live, 0.2.0");
+check(man.name === "usage-status" && man.version === "0.2.1" && man.live === true && !man.main && !man.patches, "manifest: page/css-only, live, 0.2.1");
 check(/^## 0\.1\.0$/m.test(readFileSync(join(EXT, "CHANGELOG.md"), "utf8")), "changelog has ## 0.1.0");
 check(!/[^\x00-\x7f]/.test(PAGE_JS) && !/[^\x00-\x7f]/.test(PAGE_CSS), "page and css are ASCII");
 
@@ -47,6 +47,7 @@ const html = `<!doctype html><html lang="en"><meta charset="utf-8"><style>${PAGE
 #more button{display:flex;gap:10px;font-size:15px;line-height:20px;border:0;padding:0}#more svg{width:20px;height:20px}#more{color:#fff}</style><body>
 <div class="dframe-nav-scroll"><div id="col" style="width:240px">
   <div id="more"><button data-nav-item="more" data-cds="Button" data-state="open"><svg data-cds="Icon"><path></path></svg><span>More</span><span class="dot"></span><span data-row-decoration><svg></svg></span><kbd>K</kbd></button></div>
+  <div id="cdx-cache-warm"><button class="cdx-cw-sw" role="switch"></button></div>
   <div class="dframe-recents-by-mode" id="recents"><div class="df-label-inset"><span>Recents</span></div><a href="/chat/1">One</a></div>
 </div></div>
 <pre id="out"></pre>
@@ -73,6 +74,7 @@ setTimeout(function () {
     ok(/Session limit/.test(t) && /Weekly/.test(t), "rows: " + t);
     ok(!!w && /over pace|under pace|On pace/.test(w.querySelector(".up-pace").textContent), "pace shown");
     var h = w && w.querySelector(".up-header");
+    ok(!!h && !h.classList.contains("cdx-cw-sw"), "header: copies the More row, not Cache warm's switch");
     ok(!!h && !h.querySelector(".dot, kbd, [data-row-decoration]") && h.querySelectorAll("svg").length === 1, "header: only the gauge and the label");
     ok(!!h && h.getAttribute("data-cds") === "Button" && !h.hasAttribute("data-nav-item") && !h.hasAttribute("data-state"), "header: styling marker kept, state dropped");
     var m = document.querySelector("#more button"), size = function (b) {

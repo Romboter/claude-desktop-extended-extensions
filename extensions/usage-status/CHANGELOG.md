@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+The Usage row no longer shows squashed and out of line when Cache warm loads first.
+
 ## 0.2.0
 Session state badges and session colors moved to their own extension, Session status. Install it to keep them; saved colors carry over.
 
